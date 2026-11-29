@@ -8,12 +8,13 @@ from tqdm import tqdm
 import matplotlib.pyplot as plt
 from matplotlib.colors import AsinhNorm
 from drizzle.resample import Drizzle
-from astropy.nddata import block_reduce
 from astropy.stats import sigma_clipped_stats
 import warnings
 import os
 from astropy.io import fits
 import warnings
+
+from .common import block_reduce
 
 from .core import (
     StarCutouts,

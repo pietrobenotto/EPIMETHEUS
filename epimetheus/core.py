@@ -1,14 +1,12 @@
 import numpy as np
 from dataclasses import dataclass
 from typing import Optional, Tuple, Dict
-from astropy.coordinates import SkyCoord
 from astropy.nddata import Cutout2D
 from astropy.table import Table
 from astropy.stats import sigma_clipped_stats
 from photutils.centroids import centroid_2dg
 from photutils.aperture import CircularAperture
 from scipy.ndimage import affine_transform, binary_dilation
-from skimage.measure import block_reduce
 from scipy.ndimage import map_coordinates
 import matplotlib.pyplot as plt
 from matplotlib.colors import AsinhNorm
@@ -20,21 +18,20 @@ import warnings
 
 from .stars import MergedCatalogue
 from .io import ImagesCollection
+from .common import block_reduce
 from .config import CACHE_DIR
-
 
 def center_index(n: int) -> float:
     return (n - 1) / 2.0
 
 def harmonic_mean_weight(x, axis):
-    #mask negative and null values
-    x_safe = np.where(x > 0, x, np.nan)
+    # A block is valid only if all the pixels have weight >0
+    valid = np.all(np.isfinite(x) & (x > 0), axis=axis)
 
     with np.errstate(divide='ignore', invalid='ignore'):
-        inv_sum = np.nansum(1.0 / x_safe, axis=axis)
-        result = 1.0 / inv_sum
-        # weight = 0
-        return np.nan_to_num(result, nan=0.0, posinf=0.0, neginf=0.0)
+        inv_sum = np.sum(np.where(x > 0, 1.0 / x, 0.0), axis=axis)
+        result = np.where(valid & (inv_sum > 0), 1.0 / inv_sum, 0.0)
+    return result
 
 
 def get_combined_transform(shape_in, shape_out, shift, angle_deg, scale_factor):

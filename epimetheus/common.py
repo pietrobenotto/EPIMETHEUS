@@ -189,3 +189,96 @@ class ZeropointCalculator:
         info.append(f"  zeropoint = {self.zeropoint:.4f} ABmag")
         info.append(")")
         return "\n".join(info)
+
+
+
+
+def block_reduce(image, block_size=2, func=np.sum, cval=0, func_kwargs=None):
+    """Downsample an image by applying a function to local blocks.
+
+    NumPy-only reimplementation of ``skimage.measure.block_reduce``.
+    Useful for sum, max, min, mean or median pooling, as well as custom
+    reductions such as weighted or harmonic combinations.
+
+    Parameters
+    ----------
+    image : (M[, ...]) ndarray
+        N-dimensional input image.
+    block_size : int or array_like of int, optional
+        Down-sampling factor along each axis. A scalar is applied to every
+        axis. Default is 2.
+    func : callable, optional
+        Function used to reduce each block to a single value. It must accept
+        an ``axis`` keyword argument and reduce over a tuple of axes
+        (e.g. ``np.sum``, ``np.min``, ``np.max``, ``np.mean``, ``np.median``).
+        Default is ``np.sum``.
+    cval : float, optional
+        Constant value used to pad the end of each axis when the image shape
+        is not an exact multiple of the block size. Default is 0.
+    func_kwargs : dict, optional
+        Extra keyword arguments forwarded to ``func``, e.g.
+        ``{'dtype': np.float32}`` for ``np.mean``.
+
+    Returns
+    -------
+    ndarray
+        Down-sampled image with the same number of dimensions as the input.
+        Each axis has length ``ceil(shape[i] / block_size[i])``.
+
+    Raises
+    ------
+    ValueError
+        If ``block_size`` has a length different from ``image.ndim`` or
+        contains values smaller than 1.
+
+    Notes
+    -----
+    ``func`` receives an array of shape ``(n0, b0, n1, b1, ...)`` where
+    ``b_i`` are the block sizes, and is asked to reduce over the block axes
+    (1, 3, 5, ...). This differs from skimage, which puts the block axes last.
+    For standard NumPy reductions the result is identical.
+
+    Examples
+    --------
+    >>> image = np.arange(16).reshape(4, 4)
+    >>> block_reduce(image, 2, np.sum)
+    array([[10, 18],
+           [42, 50]])
+    >>> block_reduce(np.ones((5, 5)), 2, np.sum)  # padded with zeros
+    array([[4., 4., 2.],
+           [4., 4., 2.],
+           [2., 2., 1.]])
+    """
+    image = np.asarray(image)
+
+    # Normalize block_size to a tuple with one entry per axis
+    if np.isscalar(block_size):
+        block_size = (int(block_size),) * image.ndim
+    else:
+        block_size = tuple(int(b) for b in block_size)
+        if len(block_size) != image.ndim:
+            raise ValueError(
+                "`block_size` must be a scalar or have the same length "
+                "as `image.shape`"
+            )
+
+    if any(b < 1 for b in block_size):
+        raise ValueError("Down-sampling factors must be >= 1.")
+
+    if func_kwargs is None:
+        func_kwargs = {}
+
+    # Padding needed at the end of each axis to make it divisible by the block
+    pad_width = [(0, (-s) % b) for s, b in zip(image.shape, block_size)]
+    if any(after for _, after in pad_width):
+        image = np.pad(image, pad_width, mode="constant", constant_values=cval)
+
+    # Split each axis into (number of blocks, block size):
+    # (N0, N1, ...) -> (n0, b0, n1, b1, ...)
+    new_shape = []
+    for s, b in zip(image.shape, block_size):
+        new_shape.extend((s // b, b))
+    blocked = image.reshape(new_shape)
+
+    # Reduce over the block axes, which sit at odd positions (1, 3, 5, ...)
+    return func(blocked, axis=tuple(range(1, blocked.ndim, 2)), **func_kwargs)

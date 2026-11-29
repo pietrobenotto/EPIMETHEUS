@@ -25,7 +25,7 @@ dependencies = [
     "tqdm>4.60",
     "drizzle>2",
     "ipython",
-    "ipywidgets"
+    "ipywidgets",
     "jupyter>=1.0",
     "ipykernel>=6.0",
 ]

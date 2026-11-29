@@ -25,7 +25,7 @@ class StarReviewer:
         self.norm = norm
         self.figsize = figsize
         self.current_index = 0
-        self.decisions: List[Optional[bool]] = [None] * len(self.stars_list)
+        self.decisions: List[Optional[int]] = [None] * len(self.stars_list)
 
         self._is_jupyter = get_ipython() is not None
         self._container = None
@@ -56,12 +56,15 @@ class StarReviewer:
 
     def apply_decisions(self):
         for item, decision in zip(self.stars_list, self.decisions):
-            if decision is True:
-                item.is_valid = True
+            if decision == 1:
+                item.is_valid = 1
                 item.failure_reason = None
-            elif decision is False:
-                item.is_valid = False
+            elif decision == 0:
+                item.is_valid = 0
                 item.failure_reason = "Manually marked as bad"
+            elif decision == -2:
+                item.is_valid = -2
+                item.failure_reason = None
 
         self.save_catalogue_func()
 
@@ -85,7 +88,7 @@ class StarReviewer:
 
     def _set_remaining_bad(self):
         for index in range(self.current_index, len(self.stars_list)):
-            self.decisions[index] = False
+            self.decisions[index] = -2
         self._finish()
 
     def _finish(self):

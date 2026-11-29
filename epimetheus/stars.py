@@ -219,7 +219,7 @@ class StarSelector:
                 header=self.image.var_header
             ).writeto(self.weight_path, overwrite=True)
     
-    def run_sextractor(self, force_rerun: bool = False) -> Table:
+    def run_sextractor(self, force_rerun: bool = False, delete_tmp_files=True) -> Table:
         """
         Run SExtractor on the image.
         
@@ -227,6 +227,8 @@ class StarSelector:
         ----------
         force_rerun : bool, optional
             If True, rerun SExtractor even if catalogue exists. Default is False.
+        delete_tmp_files : bool, optional
+            If True, remove the tmp fits images created
         
         Returns
         -------
@@ -288,6 +290,12 @@ class StarSelector:
         
         # Compute flux quantities
         self._compute_flux_quantities()
+
+        if delete_tmp_files:
+            if os.path.exists(self.image_path):
+                os.remove(self.image_path)
+            if self.use_variance and os.path.exists(self.weight_path):
+                os.remove(self.weight_path)
         
         return self.cat_objs
     

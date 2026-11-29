@@ -467,17 +467,17 @@ class StarContainer:
     background : float, optional
         Subtracted background value.
     is_valid : int
-        Quality flag: 1 = passed, 0 = failed, -1 = unchecked.
+        Visual quality flag: 1 = passed, 0 = failed, -1 = unchecked, -2 = never checked but set as bad due to viewer._set_remaining_bad()
     mask : bool
-        If True, star is excluded from stacking. Default is False.
+        If True, star is excluded from stacking e.g. by bad rotation, default is False.
     failure_reason : str, optional
         Description of why the star was marked invalid/masked.
     """
-    alpha: float
-    delta: float
     image_name: str
-    x: Optional[float] = None
-    y: Optional[float] = None
+    x: float
+    y: float
+    alpha: Optional[float] = None
+    delta: Optional[float] = None
     mag: Optional[float] = None
     cutout: Optional[np.ndarray] = None
     scale_factor: Optional[int] = None
@@ -507,25 +507,28 @@ class StarContainer:
     def __repr__(self) -> str:
         """Return a concise string representation."""
         cutout_shape = self.cutout.shape if self.cutout is not None else None
-        has_wht = self.cutout_wht is not None
 
         if self.is_valid == 1 and not self.mask:
             status = "Good"
         elif self.is_valid == 0 or self.mask:
             status = f"Bad: ({self.failure_reason})"
+        elif self.is_valid == -2:
+            status = f"Bad due to _set_remaining_bad()"
         else:
             status = "Unknown"
 
         shift_str = f"({self.shift[0]:.2f}, {self.shift[1]:.2f})" if self.shift else "None"
         rot_str = f"{self.rotation:.2f}°" if self.rotation is not None else "None"
         pa_str = f"{self.best_pa:.1f}°" if self.best_pa is not None else "None"
+        mag_str = f"{self.mag:.2f}" if self.mag is not None else "None"
+        scale = f"{self.scale_factor:.3f}" if self.scale_factor is not None else "None"
 
         return (
             f"StarContainer(\n"
             f"  image='{self.image_name}', pos=({self.x:.1f}, {self.y:.1f}),\n"
-            f"  RA={self.alpha:.5f}°, Dec={self.delta:.5f}°, mag={self.mag:.2f},\n"
-            f"  cutout={cutout_shape}, has_wht={has_wht}, scale={self.scale_factor},\n"
-            f"  PA={pa_str}°, rotation={rot_str}, shift={shift_str},\n"
+            f"  RA={self.alpha:.5f}°, DEC={self.delta:.5f}°, mag={mag_str},\n"
+            f"  cutout={cutout_shape}, scale={scale},\n"
+            f"  PA={pa_str}, rotation={rot_str}, shift={shift_str},\n"
             f"  status={status}\n"
             f")"
         )
@@ -554,6 +557,11 @@ class StarCutouts:
         Size of the final cutout in pixels in not upsampled space (height, width). Default is (205, 205).
     upsample_factor : float, optional
         Upsampling factor for high-resolution processing. Default is 1.
+    check_again_faintest_and_masked_stars : bool, optional
+        If True, when the saved catalogue is loaded the stars previous marked as invalid due to viewer._set_remaining_bad() 
+        (star.is_valid = -2) will be loaded as stars to be checked again (star.is_valid =-1). Morever the stars with bad rotation or automatically
+        masked as bad by epimetheus (e.g. bad rotation) will be loaded as bad stars. This variable set to False may help to rerun the entire PSF procedure
+        using the same stars as the previous EPIMETHEUS run. 
     cache : str, optional
         Path to cache directory. Default is "./epi".
 
@@ -589,6 +597,7 @@ class StarCutouts:
                  final_resolution: Optional[float] = None,
                  cutout_shape: Tuple[int, int] | np.ndarray = (205, 205),
                  upsample_factor: float = 1,
+                 check_again_faintest_and_masked_stars: bool = False,
                  cache: str = CACHE_DIR):
 
         # Store name and cache configuration
@@ -643,14 +652,23 @@ class StarCutouts:
         self.stars: list[Optional[StarContainer]] = [None] * len(self.master_catalogue)
 
         # Load cached catalogue if exists
-        self._load_catalogue()
+        self._load_catalogue(check_again_faintest_and_masked_stars)
 
-    def _load_catalogue(self) -> bool:
+    def _load_catalogue(self, check_again_faintest_and_masked_stars=False) -> bool:
         """
         Load star metadata from cached catalogue file.
 
-        Updates the stars list with is_valid, and mask values
-        from the cached file if it exists. Do not load rotation and mask, forcing these values to be recomputed.
+        Updates the stars list with `is_valid' and `failure_reason' from the saved catalogue if it exists.
+        it also load rotation and masked stars (e.g. bad rotation stars) unless check_again_faintest_and_masked_stars is set to True
+
+        Parameters
+        ----------
+
+        check_again_faintest_and_masked_stars : bool, optional
+                If True, when the saved catalogue is loaded the stars previous marked as invalid due to viewer._set_remaining_bad() 
+                (star.is_valid = -2) will be loaded as stars to be checked again (star.is_valid =-1). Morever the stars with bad rotation or automatically
+                masked as bad by epimetheus (e.g. bad rotation) will be loaded as bad stars. This variable set to False may help to rerun the entire PSF procedure
+                using the same stars as the previous EPIMETHEUS run. 
 
         Returns
         -------
@@ -667,38 +685,49 @@ class StarCutouts:
 
             # Create index mapping by coordinates
             cached_coords = {
-                (row['alpha'], row['delta']): row for row in cached
+                (row['coord1'], row['coord2'], row["image_name"]): row for row in cached
             }
 
             n_matched = 0
             for i, master_row in enumerate(self.master_catalogue):
-                key = (master_row['ALPHA_J2000'], master_row['DELTA_J2000'])
+                if master_row['ALPHA_J2000']!=0 or master_row['DELTA_J2000']!=0:  
+                    key = (master_row['ALPHA_J2000'], master_row['DELTA_J2000'], master_row["origin_field"])
+                else:
+                    key = (master_row['X_IMAGE'], master_row['Y_IMAGE'], master_row["origin_field"])
 
                 if key in cached_coords:
                     cached_row = cached_coords[key]
 
                     # Update with cached values
                     star = self.stars[i]
-                    if star is not None:
-                        star.is_valid = int(cached_row['is_valid'])
-                        star.failure_reason = cached_row['failure_reason'] if cached_row['failure_reason'] != '' else None
-                        n_matched += 1
-                        #star.rotation = cached_row['rotation'] if cached_row['rotation'] != -999 else None
-                        #star.mask = bool(cached_row['mask'])
 
-                    else:
+                    is_valid = int(cached_row['is_valid'])
+                    is_valid = -1 if is_valid == -2 and check_again_faintest_and_masked_stars else is_valid
+
+                    rotation = cached_row['rotation'] if cached_row['rotation'] != -999 and not check_again_faintest_and_masked_stars else None
+                    mask = bool(cached_row['mask']) if not check_again_faintest_and_masked_stars else False
+
+                    if star is None:
                         self.stars[i] = StarContainer(
-                            alpha = cached_row["alpha"],
-                            delta = cached_row["delta"],
+                            x = master_row['X_IMAGE'],
+                            y = master_row['Y_IMAGE'],
+                            alpha = master_row["ALPHA_J2000"],
+                            delta = master_row["DELTA_J2000"],
                             image_name = cached_row["image_name"],
                             mag = cached_row['mag'],
-                            is_valid = int(cached_row['is_valid']),
-                            failure_reason = cached_row['failure_reason'] if cached_row['failure_reason'] != '' else None
-                            #rotation = cached_row['rotation'] if cached_row['rotation'] != -999 else None,
-                            #mask = bool(cached_row['mask']),
+                            is_valid = is_valid,
+                            failure_reason = cached_row['failure_reason'] if cached_row['failure_reason'] != '' else None,
+                            rotation = rotation,
+                            mask = mask
                         )
 
-                        n_matched += 1
+                    else:
+                        star.is_valid = is_valid
+                        star.failure_reason = cached_row['failure_reason'] if cached_row['failure_reason'] != '' else None
+                        star.rotation = rotation
+                        star.mask = mask
+
+                    n_matched += 1
 
             print(f"Loaded {n_matched}/{len(self.master_catalogue)} stars from saved catalogue")
             return True
@@ -721,8 +750,8 @@ class StarCutouts:
         """
         # Prepare data columns
         data = {
-            'alpha': [],
-            'delta': [],
+            'coord1': [],
+            'coord2': [],
             'mag': [],
             'image_name': [],
             'rotation': [],
@@ -733,8 +762,12 @@ class StarCutouts:
 
         for star in self.stars:
             if star is not None:
-                data['alpha'].append(star.alpha)
-                data['delta'].append(star.delta)
+                if star.alpha==0 and star.delta==0:
+                    data['coord1'].append(star.x)
+                    data['coord2'].append(star.y)
+                else:
+                    data['coord1'].append(star.alpha)
+                    data['coord2'].append(star.delta)
                 data['mag'].append(star.mag)
                 data['image_name'].append(star.image_name)
                 data['rotation'].append(star.rotation if star.rotation is not None else -999)
@@ -744,6 +777,22 @@ class StarCutouts:
 
         # Create and save table
         cat = Table(data)
+
+        descriptions = {
+            'coord1': 'Coordinate X (px) or Right Ascension (degrees)',
+            'coord2': 'Coordinate Y (pixel) or Declination (degrees)',
+            'mag': 'Star Magnitude (mag)',
+            'image_name': 'Name of the image, as provided by the user, from which the star is extracted',
+            'rotation': 'Measured rotation angle (-999 when not computed) (degrees)',
+            'is_valid': 'Manual validation of each source. 0: not valid, 1: valid, -1: unchecked, -2: bad though viewer._set_remaining_bad()',
+            'mask': 'Masked sourced by epi, e.g. bad rotation',
+            'failure_reason': ''
+        }
+
+        for col_name, desc in descriptions.items():
+            cat[col_name].description = desc
+
+
         cat.write(self.catalogue_path, format="ascii.ecsv", overwrite=True)
 
         print(f"Catalogue saved: {self.catalogue_path} ({len(cat)} stars)")
@@ -783,20 +832,22 @@ class StarCutouts:
             If row_index is out of bounds.
         """
 
-        if self.stars[row_index] is not None and self.stars[row_index].cutout is not None and not force_extraction:
-            #The star is already extracted
-            return self.stars[row_index]
+        star  = self.stars[row_index]
 
-        if self.stars[row_index] is not None and self.stars[row_index].is_valid==0 and not extract_invalid_star:
+        if star is not None and star.cutout is not None and not force_extraction:
+            #The star is already extracted
+            return star
+
+        if star is not None and (star.is_valid == 0 or star.is_valid == -2 or star.mask) and not extract_invalid_star:
             #The star is invalid and do not need to be extracted
-            return self.stars[row_index]
+            return star
         
 
         image_name = self.master_catalogue['origin_field'][row_index]
         ra_star = self.master_catalogue['ALPHA_J2000'][row_index]
         dec_star = self.master_catalogue['DELTA_J2000'][row_index]
-        x_star = self.master_catalogue['X_IMAGE'][row_index]-1# sectractor use 1-indexing
-        y_star = self.master_catalogue['Y_IMAGE'][row_index]-1# sectractor use 1-indexing
+        x_star = self.master_catalogue['X_IMAGE'][row_index]
+        y_star = self.master_catalogue['Y_IMAGE'][row_index]
         magnitude_star = self.master_catalogue[magnitude_field][row_index]
 
         image_obj = self.image_collection.data[image_name]
@@ -807,7 +858,7 @@ class StarCutouts:
         # Extract science cutout
         cutout = Cutout2D(
             fits_file_data,
-            (x_star, y_star),
+            (x_star-1, y_star-1),# sectractor use 1-indexing
             size=cutout_shape,
             copy=True
         ).data
@@ -823,7 +874,7 @@ class StarCutouts:
             var_data = image_obj.var_data
             cutout_var = Cutout2D(
                 var_data,
-                (x_star, y_star),
+                (x_star-1, y_star-1),# sectractor use 1-indexing
                 size=cutout_shape,
                 copy=True
             ).data
@@ -847,7 +898,7 @@ class StarCutouts:
         cutout[cutout_mask] = 0
 
 
-        if self.stars[row_index] is None or force_extraction:
+        if star is None or force_extraction:
             star = StarContainer(
                 image_name=image_name,
                 alpha=ra_star,
@@ -865,7 +916,6 @@ class StarCutouts:
             self.stars[row_index] = star
 
         else:
-            star = self.stars[row_index]
             star.x = x_star
             star.y = y_star
             star.cutout = cutout
@@ -906,6 +956,8 @@ class StarCutouts:
                 # Create an invalid StarContainer
                 self.stars[i] = StarContainer(
                     image_name="",
+                    x=self.master_catalogue['X_IMAGE'][i],
+                    y=self.master_catalogue['Y_IMAGE'][i],
                     alpha=self.master_catalogue['ALPHA_J2000'][i],
                     delta=self.master_catalogue['DELTA_J2000'][i],
                     mag=np.nan,
@@ -975,11 +1027,9 @@ class StarCutouts:
                 maxiters=maxiters
             )
         except:
-            import matplotlib.pyplot as plt
-            print(star.cutout)
-            plt.imshow(star.cutout)
-            print(sigma)
-            raise
+            star.mask = True
+            star.failure_reason = "Impossible to measure the background"
+            return 0
 
         # Select background value based on method
         if method == "median":
@@ -1024,7 +1074,7 @@ class StarCutouts:
 
             if self.stars[i].cutout is not None:
                 self.subtract_background(i, sigma, maxiters, method)
-            elif self.stars[i].is_valid != 0:
+            elif self.stars[i].is_valid != 0 and self.stars[i].is_valid != -2 and self.stars[i].mask == False:
                 raise ValueError(f"Star {i} is not invalid, but doesn't have its cutout extracted")
 
     # =========================================================================
@@ -1074,7 +1124,7 @@ class StarCutouts:
         if star is None:
             raise ValueError(f"Star {row_index} has not been extracted.")
 
-        if star.cutout is None and star.is_valid==0:
+        if star.cutout is None and (star.is_valid==0 or star.is_valid==-2 or star.mask):
             return star.shift
         
         scale_factor = star.scale_factor
@@ -1156,7 +1206,7 @@ class StarCutouts:
                          r_max: float = 1,
                          angle_of_one_spike: float = 0.0,
                          rotate_first_by_best_pa: bool = True,
-                         ignore_masked_stars: bool =True,
+                         extract_invalid_star: bool = False,
                          show: bool = False,
                          force_recomputation : bool = False,
                          verbose: bool = True) -> float:
@@ -1201,12 +1251,9 @@ class StarCutouts:
         if star.rotation is not None and force_recomputation == False:
             return star.rotation
 
-        if star.cutout is None and star.is_valid==0:
-            #invalid star
-            return None
-        
-        if ignore_masked_stars and (star.is_valid == 0 or star.mask):
-            return None
+        if star.is_valid==0 or star.is_valid==-2 or star.mask:
+            if star.cutout is None or not extract_invalid_star:
+                return None
 
         if verbose and star.background is None:
             print(f"Warning: no background computed for star {row_index}")
@@ -1616,7 +1663,7 @@ class StarCutouts:
         if star is None:
             raise ValueError(f"Star {index_star} has not been extracted.")
 
-        if star.is_valid == 0 or star.mask:
+        if star.is_valid==0 or star.is_valid==-2 or star.mask:
             return False
 
         if star.rotation is None:
@@ -1714,7 +1761,7 @@ class StarCutouts:
                             index_star: int,
                             final_angle: float = 0.0,
                             fine_rotation: bool = False,
-                            ignore_masked_stars: bool = True,
+                            extract_invalid_star: bool = False,
                             order: int = 1) -> Tuple[np.ndarray, Optional[np.ndarray]]:
         """Align and rotate a star cutout (wrapper for external function)."""
         star = self.stars[index_star]
@@ -1722,12 +1769,19 @@ class StarCutouts:
         if star is None:
             raise ValueError(f"Star {index_star} has not been extracted.")
 
-        if star.cutout is None and star.is_valid == 0:
-            return None, None
+        if star.cutout is None:
+            if star.is_valid==0 or star.is_valid==-2 or star.mask:
+                return None, None
+            else:
+                raise ValueError(f"Star {index_star} has no cutout but is valid. extract the cutout first.")
         
-        if ignore_masked_stars and (star.is_valid == 0 or star.mask):
+        if (not extract_invalid_star) and (star.is_valid == 0 or star.mask or star.is_valid==-2):
             return None, None
-        
+
+        if extract_invalid_star and star.failure_reason is not None and "smaller than requested" in star.failure_reason:
+            raise ValueError(f"Star {index_star} is invalid and you cannot align and rotate the star, \
+                             given that the cutout has a shape different from the one expected. Try with another star.")
+
 
         if star.shift is None:
             raise ValueError(f"Star {index_star} has no shift. Call compute_shift first.")
@@ -1761,19 +1815,16 @@ class StarCutouts:
 
     def normalize_star(self,
                     index_star: int,
-                    ignore_masked_stars: bool = True,
-                    norm_radius: float = 1.0) -> Tuple[np.ndarray, Optional[np.ndarray]]:
+                    norm_radius: float = 1.0, extract_invalid_star: bool = False) -> Tuple[np.ndarray, Optional[np.ndarray]]:
         """Normalize a star cutout by its flux within a circular aperture."""
         star = self.stars[index_star]
 
         if star is None:
             raise ValueError(f"Star {index_star} has not been extracted.")
 
-        if star.cutout is None and star.is_valid == 0:
-            return None, None
-
-        if ignore_masked_stars and (star.is_valid == 0 or star.mask):
-            return None, None
+        if (star.is_valid == 0 or star.mask or star.is_valid == -2):
+            if star.cutout is None or not extract_invalid_star:
+                return None, None   
 
         if star.cutout_elaborated is None:
             raise ValueError(
@@ -1831,7 +1882,7 @@ class StarCutouts:
         for i, star in enumerate(self.stars):
             if star is None:
                 invalid.append((i, "Not extracted"))
-            elif star.is_valid==0 or star.mask:
+            elif star.is_valid==0 or star.mask or star.is_valid==-2:
                 invalid.append((i, star.failure_reason or "Unknown"))
         return invalid
 

@@ -3,11 +3,11 @@ requires = ["setuptools>=61.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "epimetheus"
-version = "0.3.0"
-description = "Effective PSF inferred from mosaics. A customizable python library that manage fro star extraction to star selection, orientation measurements and stacking."
+name = "epimetheus-psf"
+version = "0.8.0"
+description = "Effective PSF inferred from mosaics. A customizable Python library that manages everything from star extraction to star selection, orientation measurements and stacking."
 readme = "README.md"
-license = {text = "MIT"}
+license = "MIT"
 authors = [
     {name = "Pietro Benotto", email = "pietro.benotto@inaf.it"}
 ]
@@ -26,6 +26,13 @@ dependencies = [
     "drizzle>2",
     "ipython",
     "ipywidgets"
+]
+
+classifiers = [
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Astronomy",
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
 ]
 
 [tool.setuptools.packages.find]

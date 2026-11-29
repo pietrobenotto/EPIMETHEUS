@@ -31,9 +31,14 @@ conda install -c conda-forge astromatic-source-extractor
 Install using pip:
 
 ```bash
-pip install .
+pip install epimetheus-psf
 ```
 
+Or by cloning the github repo [github-epimetheus](https://github.com/pietrobenotto/EPIMETHEUS) and then installing using
+
+```bash
+pip install .
+```
 
 ## Quick Start
 
@@ -41,11 +46,11 @@ pip install .
 import epimetheus as epi
 ```
 
-Two working examples of EPIMETHEUS are provided in the examples folder
+Two working examples of EPIMETHEUS are provided in the [examples folder](https://github.com/pietrobenotto/EPIMETHEUS/tree/release/examples)
 
 ## HST and JWST ePSFs release
 
-In the ePSFs folder, we release ePSFs for many HST filters and all JWST/NIRCam filters. We computed the ePSF using the data from the COSMOS, UDS, GOODS-S and Abell 2744 fields simultaneously.
+In the [ePSFs folder](https://github.com/pietrobenotto/EPIMETHEUS/tree/release/ePSFs), we release ePSFs for many HST filters and all JWST/NIRCam filters. We computed the ePSF using the data from the COSMOS, UDS, GOODS-S and Abell 2744 fields simultaneously. We also included MACS0416 and A370 ePSFs.
 
 ## License
 
@@ -53,7 +58,7 @@ This project is licensed under the MIT License.
 
 ## Citation
 
-If you use this package in your research, please cite:
+If you use this package or the released ePSFs in your research, please cite:
 
 ```bibtex
 @ARTICLE{2026A&A...714A.511B,

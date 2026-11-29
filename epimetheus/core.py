@@ -5,7 +5,7 @@ from astropy.nddata import Cutout2D
 from astropy.table import Table
 from astropy.stats import sigma_clipped_stats
 from photutils.centroids import centroid_2dg
-from photutils.aperture import CircularAperture
+from photutils.aperture import CircularAperture, AperturePhotometry
 from scipy.ndimage import affine_transform, binary_dilation
 from scipy.ndimage import map_coordinates
 import matplotlib.pyplot as plt
@@ -283,12 +283,11 @@ def normalize_cutout(
     Tuple[np.ndarray, Optional[np.ndarray]]
         (normalized_cutout, normalized_weight).
     """
-    from photutils.aperture import CircularAperture
     
     center = (np.array(cutout.shape) - 1) / 2.0
     r_px = norm_radius / final_resolution
     aperture = CircularAperture(center, r=r_px)
-    flux = aperture.do_photometry(cutout)[0][0]
+    flux = AperturePhotometry(cutout,aperture).flux
     
     if flux <= 0:
         flux = 1.0  # Fallback to avoid division by zero
@@ -1725,9 +1724,8 @@ class StarCutouts:
         ap_small = CircularAperture(center, r=r_small)
         ap_large = CircularAperture(center, r=r_large)
 
-        flux_small = ap_small.do_photometry(img_data)[0][0]
-        flux_large = ap_large.do_photometry(img_data)[0][0]
-
+        flux_small = AperturePhotometry(img_data,ap_small).flux
+        flux_large = AperturePhotometry(img_data,ap_large).flux
 
         ap_ratio =  flux_small / flux_large
 

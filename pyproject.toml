@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "epimetheus-psf"
-version = "0.8.0"
+version = "0.8.1"
 description = "Effective PSF inferred from mosaics. A customizable Python library that manages everything from star extraction to star selection, orientation measurements and stacking."
 readme = "README.md"
 license = "MIT"

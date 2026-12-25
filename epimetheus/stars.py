@@ -390,6 +390,7 @@ class StarSelector:
                      sigma_clip_maxiters: int = 10) -> Table:
         """
         Select stars based on flux ratio and magnitude criteria.
+        Also generate a second catalogue without magnitudie limit and every object in the band
         
         Parameters
         ----------
@@ -417,14 +418,16 @@ class StarSelector:
         self.mag_limit = mag_limit
         self.mag_bright_limit = mag_bright_limit
         
+        every_star_mask = (self.size_ratio > expected_ratio - ratio_tolerance) &\
+                    (self.size_ratio < expected_ratio + ratio_tolerance)
+        
         # Initial selection based on magnitude and flux ratio
         self.star_mask = (
             (self.mag_large < mag_limit) & 
             (self.mag_large > mag_bright_limit) & 
-            (self.size_ratio > expected_ratio - ratio_tolerance) & 
-            (self.size_ratio < expected_ratio + ratio_tolerance)
+            every_star_mask
         )
-        
+
         self.obtained_ratio = expected_ratio
         
         # Sigma clipping to refine selection
@@ -448,6 +451,7 @@ class StarSelector:
         
         # Create star catalogue
         self.cat_stars = self.cat_objs[self.star_mask]
+        self.cat_every_stars = self.cat_objs[every_star_mask]
         
         return self.cat_stars
     
@@ -466,8 +470,15 @@ class StarSelector:
         if output_path is None:
             output_path = self.cat_name.replace(".cat", "_stars.cat")
         
+        output_path_all = output_path.replace(".cat", "_all.cat")
+        
         self.cat_stars.write(output_path, format="ascii", overwrite=True)
+        self.cat_every_stars.write(output_path_all, format="ascii", overwrite=True)
+
         print(f"Star catalogue saved to: {output_path}")
+        return output_path
+
+
     
     def save_diagnostic_plot(self, output_path: str = None) -> None:
         """
@@ -498,8 +509,10 @@ class MergedCatalogue:
         
         Parameters
         ----------
-        catalogue_files : list
-            List of paths to star catalogue files.
+        catalogue_files : list | dict
+           
+        catalogue_files : list | dict
+            List of paths to star catalogue files, or dictionary with field names as keys and catalogue paths as values.
         field_names : list,
             List of field names for each catalogue (same order of catalagues).
         duplicate_radius : float, optional
@@ -510,6 +523,7 @@ class MergedCatalogue:
         mag_column : str, optional
             Column name for magnitude sorting. Default is 'MAG_APER_1'.
         """
+        
 
         if isinstance(catalogue_files, list):
             if len(catalogue_files) !=len(field_names):
@@ -520,6 +534,11 @@ class MergedCatalogue:
             #is a dict
             self.field_names = list(catalogue_files.keys())
             self.catalogue_files = list(catalogue_files.values())
+
+        if not self.field_names or len(self.field_names) < len(self.catalogue_files):
+            raise ValueError("Please call MergedCatalogue with proper field_names")
+
+        self.catalogue_files_all = [f.replace(".cat", "_all.cat") for f in self.catalogue_files]
 
         self.duplicate_radius = duplicate_radius
         self.sort_by_mag = sort_by_mag
@@ -540,28 +559,33 @@ class MergedCatalogue:
         """
         
         temp_catalogs = []
+        temp_catalogs_all = []
         
         print("Building Master Catalog...")
-        
-        for i, cat_stars in enumerate(self.catalogue_files):
-        
-            # Determine origin label
-            if self.field_names is not None and i < len(self.field_names):
-                field = self.field_names[i]
-            else:
-                raise ValueError("Please call merge_catalogues with proper field_names")
 
-            # Add metadata columns
-            cat_stars['origin_field'] = field
-            
+        def _load_table(filename, field_label):
+            table = Table.read(filename, format="ascii")
+            table["origin_field"] = field_label
+            return table
+
+        for cat_file, cat_all_file, field in zip(self.catalogue_files, self.catalogue_files_all, self.field_names):
+
+            cat_stars = _load_table(cat_file, field)
+            cat_stars_all = _load_table(cat_all_file, field)
+
             temp_catalogs.append(cat_stars)
-            print(f"  Loaded {len(cat_stars)} stars from {i+1}th catalogue")
+            temp_catalogs_all.append(cat_stars_all)
+
+            print(f"Loaded {len(cat_stars)} stars from catalogue {cat_file}")
         
         if len(temp_catalogs) == 0:
             raise ValueError("No catalogues found!")
         
         # Stack into one big table
         self.master_catalog = vstack(temp_catalogs)
+        self.master_catalog_all = vstack(temp_catalogs_all)
+        #i don't remove duplicates from the catalogue of all the objects
+
         print(f"Total stars before duplicate removal: {len(self.master_catalog)}")
         
         # Remove duplicates
@@ -645,6 +669,9 @@ class MergedCatalogue:
         
         if output_path is None:
                 output_path = os.path.join(config.CACHE_DIR, "master_stars.cat")
+
+        output_path_all = output_path.replace(".cat", "_all.cat")
         
         self.master_catalog.write(output_path, format="ascii", overwrite=True)
+        self.master_catalog_all.write(output_path_all, format="ascii", overwrite=True)
         print(f"Master catalogue saved to: {output_path}")

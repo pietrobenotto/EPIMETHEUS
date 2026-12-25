@@ -50,7 +50,7 @@ Two working examples of EPIMETHEUS are provided in the [examples folder](https:/
 
 ## HST and JWST ePSFs release
 
-In the [ePSFs folder](https://github.com/pietrobenotto/EPIMETHEUS/tree/release/ePSFs), we release ePSFs for many HST filters and all JWST/NIRCam filters. We computed the ePSF using the data from the COSMOS, UDS, GOODS-S and Abell 2744 fields simultaneously. We also included MACS0416 and A370 ePSFs.
+In the [ePSFs folder](https://github.com/pietrobenotto/EPIMETHEUS/tree/release/ePSFs), we release ePSFs for many HST filters and all JWST/NIRCam filters. We computed the ePSF using the data from the COSMOS, UDS, GOODS-S and Abell 2744 fields simultaneously on 4mas pixel mosaics produced with grizli, as the ones available on the [DJA](https://dawn-cph.github.io/dja/imaging/v7/). We also included MACS0416 and A370 4mas/px ePSFs from [CANUCS](https://niriss.github.io/data_release1.html).
 
 ## License
 

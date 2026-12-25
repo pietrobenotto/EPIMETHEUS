@@ -4,6 +4,7 @@ from typing import Optional, Tuple, Dict
 from astropy.nddata import Cutout2D
 from astropy.table import Table
 from astropy.stats import sigma_clipped_stats
+from astropy.utils.exceptions import AstropyUserWarning
 from photutils.centroids import centroid_2dg
 from photutils.aperture import CircularAperture, AperturePhotometry
 from scipy.ndimage import affine_transform, binary_dilation
@@ -348,8 +349,9 @@ def get_drizzle_transform(shape_in, shape_out, shift, angle_deg, scale_factor):
     dy_high, dx_high = shift
 
     # Centers in geometric (x, y) coordinates
-    center_in = np.array([(nx_in - 1) / 2.0, (ny_in - 1) / 2.0])
-    center_out = np.array([(nx_out - 1) / 2.0, (ny_out - 1) / 2.0])
+    center_in = np.array([center_index(nx_in), center_index(nx_in)])
+    center_out = np.array([center_index(nx_out), center_index(nx_out)])
+
     shift_xy = np.array([dx_high, dy_high])
 
     # 2. Define forward rotation matrix (R) around (x, y)
@@ -474,6 +476,8 @@ class StarContainer:
     y: float
     alpha: Optional[float] = None
     delta: Optional[float] = None
+    x_sextractor: Optional[float] = None
+    y_sextractor: Optional[float] = None
     mag: Optional[float] = None
     cutout: Optional[np.ndarray] = None
     scale_factor: Optional[int] = None
@@ -594,19 +598,26 @@ class StarCutouts:
                  cutout_shape: Tuple[int, int] | np.ndarray = (205, 205),
                  upsample_factor: float = 1,
                  check_again_faintest_and_masked_stars: bool = False,
+                 save_and_load = True,
+                 use_all_stars_catalogue=False,
                  cache: str = CACHE_DIR):
 
         # Store name and cache configuration
         self.name = name
         self.cache_dir = cache
+        self.catalogue = catalogue
         self.catalogue_dir = os.path.join(cache, "epsf_cat")
         self.catalogue_path = os.path.join(self.catalogue_dir, f"{name}.cat")
 
-        # Create cache directory if needed
-        os.makedirs(self.catalogue_dir, exist_ok=True)
+        if save_and_load:
+            # Create cache directory if needed
+            os.makedirs(self.catalogue_dir, exist_ok=True)
 
         # Store catalogue data
-        self.master_catalogue = catalogue.master_catalog
+        if use_all_stars_catalogue:
+            self.master_catalogue = catalogue.master_catalog_all
+        else:
+            self.master_catalogue = catalogue.master_catalog
         self.median_ratio_apertures = catalogue.median_ratio_apertures
         self.std_ratio_apertures = catalogue.std_ratio_apertures
 
@@ -614,7 +625,8 @@ class StarCutouts:
             images_resolutions = [image_collection.data[image_collection.image_names[j]].pixel_scale.value for j in range(image_collection.n_images)]
             final_resolution =  np.max(images_resolutions)/ upsample_factor  # arcsec/pixel
 
-        print(f"The ePSF will be computed at the ePSF final resolution of {final_resolution} \"/px")
+        if save_and_load:
+            print(f"The ePSF will be computed at the ePSF final resolution of {final_resolution} \"/px")
 
 
         # Store image collection and resolution parameters
@@ -647,8 +659,9 @@ class StarCutouts:
         # Initialize stars list
         self.stars: list[Optional[StarContainer]] = [None] * len(self.master_catalogue)
 
-        # Load cached catalogue if exists
-        self._load_catalogue(check_again_faintest_and_masked_stars)
+        if save_and_load:
+            # Load cached catalogue if exists
+            self._load_catalogue(check_again_faintest_and_masked_stars)
 
     def _load_catalogue(self, check_again_faintest_and_masked_stars=False) -> bool:
         """
@@ -707,6 +720,8 @@ class StarCutouts:
                         self.stars[i] = StarContainer(
                             x = master_row['X_IMAGE'],
                             y = master_row['Y_IMAGE'],
+                            x_sextractor =  master_row['X_IMAGE'], #these values remain fixed to the original throughout the analysis
+                            y_sextractor =  master_row['Y_IMAGE'], #these values remain fixed to the original throughout the analysis
                             alpha = master_row["ALPHA_J2000"],
                             delta = master_row["DELTA_J2000"],
                             image_name = cached_row["image_name"],
@@ -759,8 +774,8 @@ class StarCutouts:
         for star in self.stars:
             if star is not None:
                 if star.alpha==0 and star.delta==0:
-                    data['coord1'].append(star.x)
-                    data['coord2'].append(star.y)
+                    data['coord1'].append(star.x_sextractor)
+                    data['coord2'].append(star.y_sextractor)
                 else:
                     data['coord1'].append(star.alpha)
                     data['coord2'].append(star.delta)
@@ -849,7 +864,7 @@ class StarCutouts:
         image_obj = self.image_collection.data[image_name]
         fits_file_data = image_obj.image_data
 
-        cutout_shape = tuple((self.cutout_shape * self.scale_factors[image_name] * self.upsample_factor).astype(int))
+        cutout_shape = tuple(np.rint(self.cutout_shape * self.scale_factors[image_name] * self.upsample_factor).astype(int))
 
         # Extract science cutout
         cutout = Cutout2D(
@@ -901,6 +916,8 @@ class StarCutouts:
                 delta=dec_star,
                 x=x_star,
                 y=y_star,
+                x_sextractor=x_star,
+                y_sextractor=y_star,
                 mag=magnitude_star,
                 cutout=cutout,
                 cutout_wht=cutout_wht,
@@ -954,6 +971,8 @@ class StarCutouts:
                     image_name="",
                     x=self.master_catalogue['X_IMAGE'][i],
                     y=self.master_catalogue['Y_IMAGE'][i],
+                    x_sextractor=self.master_catalogue['X_IMAGE'][i],
+                    y_sextractor=self.master_catalogue['Y_IMAGE'][i],
                     alpha=self.master_catalogue['ALPHA_J2000'][i],
                     delta=self.master_catalogue['DELTA_J2000'][i],
                     mag=np.nan,
@@ -1132,17 +1151,11 @@ class StarCutouts:
 
 
         # Define central region for centroid fitting
-        try:
-            c_data_center = ((star.cutout.shape[0] - 1) / 2.0, (star.cutout.shape[1] - 1) / 2.0)
-            slice_d = (
-                slice(int(c_data_center[0]) - centroid_radius, int(c_data_center[0]) + centroid_radius + 1),
-                slice(int(c_data_center[1]) - centroid_radius, int(c_data_center[1]) + centroid_radius + 1)
-            )
-        except:
-            plt.imshow(star.cutout,norm=AsinhNorm(1e-5))
-            print(c_data_center)
-            plt.show()
-
+        c_data_center = ((star.cutout.shape[0] - 1) / 2.0, (star.cutout.shape[1] - 1) / 2.0)
+        slice_d = (
+            slice(int(c_data_center[0]) - centroid_radius, int(c_data_center[0]) + centroid_radius + 1),
+            slice(int(c_data_center[1]) - centroid_radius, int(c_data_center[1]) + centroid_radius + 1)
+        )
 
         data = star.cutout[slice_d]
         mask_data = star.cutout_mask[slice_d]
@@ -1163,9 +1176,9 @@ class StarCutouts:
         # Fit 2D Gaussian centroid
         try:
             with warnings.catch_warnings():
-                warnings.filterwarnings("ignore", message="The fit may not have converged")
-
+                warnings.simplefilter('ignore', AstropyUserWarning)
                 x0, y0 = centroid_2dg(data, error=error, mask=mask_data)
+
         except:
             star.shift = (0,0)
             return (0,0)

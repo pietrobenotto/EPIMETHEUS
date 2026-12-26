@@ -1823,7 +1823,8 @@ class StarCutouts:
 
     def normalize_star(self,
                     index_star: int,
-                    norm_radius: float = 1.0, extract_invalid_star: bool = False) -> Tuple[np.ndarray, Optional[np.ndarray]]:
+                    norm_radius: float = 0.1,
+                    extract_invalid_star: bool = False) -> Tuple[np.ndarray, Optional[np.ndarray]]:
         """Normalize a star cutout by its flux within a circular aperture."""
         star = self.stars[index_star]
 

@@ -1,0 +1,33 @@
+cff-version: 1.2.0
+message: "If you use EPIMETHEUS or the released ePSFs, please cite the paper below."
+title: "EPIMETHEUS"
+type: software
+version: 0.9.1
+license: GPL-3.0-only
+repository-code: "https://github.com/pietrobenotto/EPIMETHEUS"
+url: "https://pietrobenotto.github.io/EPIMETHEUS/"
+authors:
+  - family-names: Benotto
+    given-names: Pietro
+    affiliation: "INAF - Osservatorio Astronomico di Padova"
+keywords:
+  - astronomy
+  - point spread function
+  - JWST
+  - HST
+preferred-citation:
+  type: article
+  title: "EPIMETHEUS: Effective point spread function inferred from mosaics"
+  authors:
+    - family-names: Benotto
+      given-names: Pietro
+    - family-names: Vulcani
+      given-names: Benedetta
+    - family-names: Altomonte
+      given-names: Vittoria
+  journal: "Astronomy & Astrophysics"
+  year: 2026
+  month: 10
+  volume: 714
+  start: A511
+  doi: 10.1051/0004-6361/202660382

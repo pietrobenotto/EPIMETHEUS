@@ -1,0 +1,96 @@
+site_name: EPIMETHEUS
+site_description: Python package for building effective PSFs (ePSFs) from JWST, HST and other astronomical images and mosaics, with ready-to-use ePSFs for HST and JWST/NIRCam filters.
+site_author: Pietro Benotto
+site_url: https://pietrobenotto.github.io/EPIMETHEUS/
+repo_url: https://github.com/pietrobenotto/EPIMETHEUS
+repo_name: pietrobenotto/EPIMETHEUS
+edit_uri: edit/main/docs/
+
+theme:
+  name: material
+  custom_dir: docs/overrides
+  icon:
+    logo: material/star-four-points
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: deep purple
+      accent: deep orange
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: deep purple
+      accent: deep orange
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - content.code.copy
+    - content.action.edit
+    - search.highlight
+    - search.suggest
+
+nav:
+  - Home: index.md
+  - Getting started:
+      - Installation: installation.md
+      - Quick start: quickstart.md
+  - Tutorials:
+      - PSF from JWST mosaics: tutorials/mosaics.md
+      - PSF from a single image: tutorials/single-image.md
+  - User guide:
+      - How it works: guide/how-it-works.md
+      - Choosing parameters: guide/parameters.md
+      - Outputs and quality checks: guide/outputs.md
+      - Comparison with other tools: guide/comparison.md
+      - FAQ and troubleshooting: guide/faq.md
+  - HST and JWST ePSFs: released-epsfs.md
+  - API reference: api.md
+  - Cite: citation.md
+
+plugins:
+  - search
+  - mkdocstrings:
+      handlers:
+        python:
+          paths: [.]
+          options:
+            docstring_style: numpy
+            show_root_heading: true
+            show_root_full_path: false
+            show_source: false
+            heading_level: 3
+            members_order: source
+            filters: ["!^_"]
+            merge_init_into_class: true
+            separate_signature: true
+            show_signature_annotations: false
+
+exclude_docs: |
+  overrides/
+  requirements.txt
+
+validation:
+  links:
+    not_found: warn
+    anchors: warn
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.highlight
+  - pymdownx.inlinehilite

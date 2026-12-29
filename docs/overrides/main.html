@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block htmltitle %}
+  {% if page and page.is_homepage and page.meta and page.meta.title %}
+    <title>{{ page.meta.title }}</title>
+  {% else %}
+    {{ super() }}
+  {% endif %}
+{% endblock %}
+
+{% block extrahead %}
+  {% set page_title = page.title ~ " - " ~ config.site_name if page and page.title and not page.is_homepage else (page.meta.title if page and page.meta and page.meta.title else config.site_name) %}
+  {% set page_description = page.meta.description if page and page.meta and page.meta.description else config.site_description %}
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{{ page_title | e }}">
+  <meta property="og:description" content="{{ page_description | e }}">
+  <meta property="og:url" content="{{ page.canonical_url if page else config.site_url }}">
+  <meta property="og:image" content="{{ config.site_url }}assets/images/hst-jwst-epsf-gallery.png">
+  {% if page and page.is_homepage %}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareSourceCode",
+    "name": "EPIMETHEUS",
+    "description": {{ config.site_description | tojson }},
+    "url": "{{ config.site_url }}",
+    "codeRepository": "{{ config.repo_url }}",
+    "programmingLanguage": "Python",
+    "author": {"@type": "Person", "name": "Pietro Benotto", "affiliation": "INAF - Osservatorio Astronomico di Padova"},
+    "citation": {
+      "@type": "ScholarlyArticle",
+      "name": "EPIMETHEUS: Effective point spread function inferred from mosaics",
+      "author": [
+        {"@type": "Person", "name": "Pietro Benotto"},
+        {"@type": "Person", "name": "Benedetta Vulcani"},
+        {"@type": "Person", "name": "Vittoria Altomonte"}
+      ],
+      "datePublished": "2026-10",
+      "isPartOf": {"@type": "Periodical", "name": "Astronomy & Astrophysics"},
+      "sameAs": ["https://doi.org/10.1051/0004-6361/202660382", "https://arxiv.org/abs/2609.26879"]
+    }
+  }
+  </script>
+  {% endif %}
+{% endblock %}

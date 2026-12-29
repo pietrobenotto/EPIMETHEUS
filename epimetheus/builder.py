@@ -319,7 +319,8 @@ class EPIBuilder:
     >>> builder = EPIBuilder(cutouts, norm_radius=0.1, pixfrac=0.4)
     >>> result = builder.refine_shifts(n_iterations=30, convergence_threshold=1e-3)
     >>> epsfs = builder.build_multi_angle_epsf(output_shape=(15, 15))
-    >>> mags, q_fit, concentration = builder.get_fit_statistics()
+    >>> stats = builder.get_fit_statistics()
+    >>> mags, q_fit, concentration = stats["mag"], stats["q"], stats["C"]
     """
 
     DEFAULT_MAX_SHIFT = 5.0  # native px
@@ -1987,9 +1988,11 @@ class EPIBuilder:
 
         Returns
         -------
-        mags, q_fits, C_fits : lists
-            Magnitudes (instrumental if there is no zero point), q_fit and
-            concentration. Stars whose fit failed get NaN.
+        astropy.table.Table
+            One row per star, with columns ``x``, ``y`` (fitted position),
+            ``mag`` (instrumental if there is no zero point), ``C``
+            (concentration) and ``q`` (q_fit). Stars whose fit failed get NaN
+            in ``mag``, ``C`` and ``q``.
         """
         if self.epsf_angle0 is None:
             raise ValueError("No ePSF generated (call build_multi_angle_epsf first)")

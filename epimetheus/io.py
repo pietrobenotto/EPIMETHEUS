@@ -31,8 +31,8 @@ class Image:
         If string header keyword to read, if astropy unit: brightness unit override (e.g., "MJy/sr"). If None, read from header.
     pixel_scale : float, optional
         Pixel scale override in arcseconds/pixel. If None, computed from WCS.
-    wavelength : float, optional
-        Wavelength override in microns for zeropoint calculation.
+    wavelength : float or astropy Quantity, optional
+        Wavelength override for zeropoint calculation. A plain number is in Angstrom.
     best_PA : float, optional
         Best position angle in degrees for this image. Default is None.
     tolerance_pixel_scale : float, optional

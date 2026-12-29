@@ -177,8 +177,9 @@ class GrizliAssociationQuery:
             Maximum parallel workers. Defaults to min(cpu_count, 10).
         verbose : bool
             Print progress messages
-        is_niriss : bool
-            Serve to ignore filters from niriss if the user wants to select only NIRCAM one
+        is_niriss : bool, optional
+            NIRISS and NIRCam share some filter names. True keeps only NIRISS exposures,
+            False excludes them, None (default) keeps every instrument.
         exclude_word : str
             If a filter contains that words, it is not considered for PA.
             By defualt it's "GR" to exclude both HST and JWST NIRCam GRISM configurations
@@ -271,10 +272,12 @@ class GrizliAssociationQuery:
         for filt in self.filters:
             filter_mask |= [filt in table["filter"][i] and self.exclude_word not in table["filter"][i] for i in range(n_rows)]
         
-        # Exclude NIRISS
-        if self.is_niriss:
+        # Select or exclude NIRISS; None keeps every instrument
+        if self.is_niriss is None:
+            instrument_mask = np.ones(n_rows, dtype=bool)
+        elif self.is_niriss:
             instrument_mask = table['instrument_name'] == "NIRISS"
-        elif self.is_niriss == False:
+        else:
             instrument_mask = table['instrument_name'] != "NIRISS"
         
         return filter_mask & instrument_mask

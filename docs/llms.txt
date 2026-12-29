@@ -1,0 +1,15 @@
+# EPIMETHEUS
+
+> Open-source Python package that builds effective PSFs (ePSFs) from stars in astronomical images and mosaics (JWST, HST and others), accounting for exposures at different position angles. Install with `pip install epimetheus-psf`, import as `epimetheus`. Requires SExtractor. Paper: Benotto, Vulcani & Altomonte 2026, A&A, 714, A511, doi:10.1051/0004-6361/202660382.
+
+## Documentation
+
+- [Quick start](https://pietrobenotto.github.io/EPIMETHEUS/quickstart/): complete example on one image
+- [Mosaic tutorial](https://pietrobenotto.github.io/EPIMETHEUS/tutorials/mosaics/): several JWST mosaics with different position angles
+- [Single-image tutorial](https://pietrobenotto.github.io/EPIMETHEUS/tutorials/single-image/): one JWST exposure of a crowded field
+- [Released ePSFs](https://pietrobenotto.github.io/EPIMETHEUS/released-epsfs/): FITS ePSFs for HST and JWST/NIRCam filters
+- [Choosing parameters](https://pietrobenotto.github.io/EPIMETHEUS/guide/parameters/): settings for each filter
+- [Comparison with other tools](https://pietrobenotto.github.io/EPIMETHEUS/guide/comparison/): photutils, PSFEx, STPSF
+- [FAQ](https://pietrobenotto.github.io/EPIMETHEUS/guide/faq/): common questions and errors
+- [API reference](https://pietrobenotto.github.io/EPIMETHEUS/api/)
+- [Citation](https://pietrobenotto.github.io/EPIMETHEUS/citation/)

@@ -1,9 +1,18 @@
 # EPIMETHEUS
 
 [![Python Version](https://img.shields.io/badge/python-3.10%2B-blue)](https://www.python.org/)
-[![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![License](https://img.shields.io/badge/license-GPL--3.0-green)](LICENSE)
+[![PyPI](https://img.shields.io/pypi/v/epimetheus-psf)](https://pypi.org/project/epimetheus-psf/)
+[![Documentation](https://img.shields.io/badge/docs-online-purple)](https://pietrobenotto.github.io/EPIMETHEUS/)
+[![Paper](https://img.shields.io/badge/A%26A-714%2C%20A511-orange)](https://doi.org/10.1051/0004-6361/202660382)
 
 *Effective PSF Inferred from Mosaics using an Estimation Technique for Heterogeneous Exposures to get a Unique PSF across the Sensor field*
+
+EPIMETHEUS is a Python package that builds effective point spread functions (ePSFs) from the stars in astronomical images. It is designed for JWST and HST mosaics that combine exposures with different position angles, and it also works on single images and with other telescopes.
+
+**Documentation: https://pietrobenotto.github.io/EPIMETHEUS/**
+
+![HST and JWST ePSFs measured with EPIMETHEUS](https://raw.githubusercontent.com/pietrobenotto/EPIMETHEUS/main/docs/assets/images/hst-jwst-epsf-gallery.png)
 
 For any information or help in using the software, please contact pietro.benotto@inaf.it
 
@@ -46,15 +55,19 @@ pip install .
 import epimetheus as epi
 ```
 
-Two working examples of EPIMETHEUS are provided in the [examples folder](https://github.com/pietrobenotto/EPIMETHEUS/tree/release/examples)
+- [Quick start](https://pietrobenotto.github.io/EPIMETHEUS/quickstart/): from an image to its ePSF, step by step
+- [Mosaic tutorial](https://pietrobenotto.github.io/EPIMETHEUS/tutorials/mosaics/): several mosaics with different position angles
+- [Single-image tutorial](https://pietrobenotto.github.io/EPIMETHEUS/tutorials/single-image/): one JWST exposure of a crowded field
+
+The complete notebooks of the two tutorials are in the [examples folder](https://github.com/pietrobenotto/EPIMETHEUS/tree/release/examples).
 
 ## HST and JWST ePSFs release
 
-In the [ePSFs folder](https://github.com/pietrobenotto/EPIMETHEUS/tree/release/ePSFs), we release ePSFs for many HST filters and all JWST/NIRCam filters. We computed the ePSF using the data from the COSMOS, UDS, GOODS-S and Abell 2744 fields simultaneously on 4mas pixel mosaics produced with grizli, as the ones available on the [DJA](https://dawn-cph.github.io/dja/imaging/v7/). We also included MACS0416 and A370 4mas/px ePSFs from [CANUCS](https://niriss.github.io/data_release1.html).
+In the [ePSFs folder](https://github.com/pietrobenotto/EPIMETHEUS/tree/release/ePSFs), we release ePSFs for 16 HST filters and 22 JWST/NIRCam filters (all the wide and medium ones, plus F164N and F187N). We computed the ePSF using the data from the COSMOS, UDS, GOODS-S and Abell 2744 fields simultaneously on 40 mas pixel mosaics produced with grizli, as the ones available on the [DJA](https://dawn-cph.github.io/dja/imaging/v7/). We also included MACS0416 and A370 40 mas/px ePSFs from [CANUCS](https://niriss.github.io/data_release1.html). See the [list of filters and fields](https://pietrobenotto.github.io/EPIMETHEUS/released-epsfs/).
 
 ## License
 
-This project is licensed under the MIT License.
+This project is licensed under the [GNU General Public License v3.0](LICENSE). It includes a copy of [sewpy](https://github.com/megalut/sewpy), a Python wrapper for SExtractor, also distributed under the GPL v3.0.
 
 ## Citation
 

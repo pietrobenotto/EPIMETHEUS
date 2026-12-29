@@ -316,8 +316,8 @@ class StarSelector:
         
         Parameters
         ----------
-        mag_range : tuple, optional
-            Magnitude limit for the x-axis.
+        mag_lim : float, optional
+            Faint magnitude limit of the x-axis.
         show : bool, optional
             If True, display the plot interactively. Default is True.
         save : bool, optional

@@ -427,29 +427,32 @@ class GrizliAssociationQuery:
         **kwargs
     ) -> PositionAngles:
         """
-        Query exposures and find the most common position angle.
+        Query the exposures around a position and return their position angles.
+        Use `PositionAngles.most_common_angle` on the result to get the most common one.
         
         Parameters
         ----------
+        field_name : str
+            Name of the field, used for the cache file
         ra, dec : float
             Coordinates in degrees
         sep : float
             Search radius in arcminutes
         filter_name : str
             Single filter to match (e.g., "F150W")
-        tolerance : float
-            Tolerance in degrees for grouping angles
         cache_dir : str
             Directory for caching PA files
         extra_columns : list of str, optional
             Additional columns to fetch beyond PA requirements
+        force_recomputation : bool
+            Query again even if a cached result exists
         **kwargs
             Additional arguments passed to __init__
             
         Returns
         -------
-        float
-            Most common position angle in degrees
+        PositionAngles
+            Position angles of the exposures
         """
         # Build cache filepath
         if cache_dir == None:

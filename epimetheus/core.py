@@ -553,8 +553,8 @@ class StarCutouts:
     final_resolution : float, optional
         Target pixel scale in arcseconds/pixel for the final ePSF.
         If None, it's the resolution of the lowest res image multiplied by the upsampling factor
-    final_size : tuple or np.ndarray, optional
-        Size of the final cutout in pixels in not upsampled space (height, width). Default is (205, 205).
+    cutout_shape : tuple or np.ndarray, optional
+        Size of the cutouts in pixels in not upsampled space (height, width). Default is (205, 205).
     upsample_factor : float, optional
         Upsampling factor for high-resolution processing. Default is 1.
     check_again_faintest_and_masked_stars : bool, optional
@@ -954,10 +954,10 @@ class StarCutouts:
         ----------
         magnitude_field : str, optional
             Column name for the magnitude. Default is "MAG_APER_1".
-        verbose : bool, optional
-            If True, print progress. Default is True.
         force_extraction : bool, optional
             Extract the stars again even if they are already extracted. Overwrite all values.
+        extract_invalid_stars : bool, optional
+            Extract also the stars marked as not valid. Default is False.
         """
         n_stars = len(self.master_catalogue)
 
@@ -1078,8 +1078,6 @@ class StarCutouts:
             Maximum iterations for sigma clipping.
         method : str, optional
             Background estimation method.
-        verbose : bool, optional
-            If True, print progress.
         """
         n_stars = len(self.stars)
 

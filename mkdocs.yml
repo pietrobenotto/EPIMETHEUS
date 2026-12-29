@@ -53,6 +53,7 @@ nav:
   - HST and JWST ePSFs: released-epsfs.md
   - API reference: api.md
   - Cite: citation.md
+  - About the author: https://pietrobenotto.github.io/
 
 plugins:
   - search

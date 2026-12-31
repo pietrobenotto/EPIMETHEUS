@@ -1,13 +1,15 @@
 """
 Figures of the website made from the released files. Run it from the root of the repository:
-    python docs/figures.py [psf_growth_curves_all.npz]
-The npz file is the output of curves.py; without it only the gallery and the logo are made.
+    python docs/figures.py [folder]
+The folder contains psf_growth_curves_all.npz (output of curves.py) and output_catalogue/f200w.cat (fit
+statistics); without it only the gallery and the logo are made.
 """
 import sys
 
 import matplotlib.pyplot as plt
 import numpy as np
 from astropy.io import fits
+from astropy.table import Table
 from matplotlib.colors import AsinhNorm
 
 IMAGES = "docs/assets/images/"
@@ -42,19 +44,41 @@ def gallery():
 
 
 def logo():
-    plt.imsave(IMAGES + "logo.png", np.kron(plt.cm.magma(NORM(load("f200w")[28:73, 28:73])), np.ones((3, 3, 1))),
-               origin="lower")
+    # The whole F115W ePSF, binned 3x3, with the wings fading to black
+    psf = load("f115w")[1:100, 1:100].reshape(33, 3, 33, 3).mean((1, 3))
+    image = plt.cm.magma(AsinhNorm(2e-5, 0, 0.03)(psf))
+    plt.imsave(IMAGES + "logo.png", np.kron(image, np.ones((4, 4, 1))), origin="lower")
+
+
+def page_style(dark):
+    text = "#dddddd" if dark else "#222222"
+    return {"font.family": "serif", "mathtext.fontset": "stix", "font.size": 10, "text.color": text,
+            "axes.edgecolor": text, "axes.labelcolor": text, "xtick.color": text, "ytick.color": text,
+            "xtick.direction": "in", "ytick.direction": "in", "xtick.top": True, "ytick.right": True,
+            "axes.facecolor": "none", "legend.frameon": False}
+
+
+def fit_statistics(path, dark):
+    stars = Table.read(path, format="ascii")
+    text = "#dddddd" if dark else "#222222"
+    with plt.rc_context(page_style(dark)):
+        fig, axes = plt.subplots(1, 2, figsize=(8, 3.2), gridspec_kw=dict(wspace=0.28))
+        for ax, column in zip(axes, ("q", "C")):
+            ax.plot(stars["mag"], stars[column], ".", color=text, ms=3, alpha=0.35, mew=0, rasterized=True)
+            ax.set(xlim=(19, 29), xlabel="F200W magnitude", ylabel=f"${column}$")
+        axes[0].set_ylim(0, 0.4)
+        axes[1].set_ylim(-0.05, 0.05)
+        axes[1].axhline(0, color="#d9822b", lw=1)
+        fig.savefig(IMAGES + f"epsf-fit-quality-sharpness{'-dark' if dark else ''}.png", dpi=200,
+                    bbox_inches="tight", transparent=True)
+        plt.close(fig)
 
 
 def growth_curves(path, dark):
     data = np.load(path)
     r = data["radii_arcsec"]
     text = "#dddddd" if dark else "#222222"
-    style = {"font.family": "serif", "mathtext.fontset": "stix", "font.size": 10, "text.color": text,
-             "axes.edgecolor": text, "axes.labelcolor": text, "xtick.color": text, "ytick.color": text,
-             "xtick.direction": "in", "ytick.direction": "in", "xtick.top": True, "ytick.right": True,
-             "axes.facecolor": "none", "legend.frameon": False}
-    with plt.rc_context(style):
+    with plt.rc_context(page_style(dark)):
         fig, axes = plt.subplots(2, 3, figsize=(8, 5.5), sharex=True, sharey="row",
                                  gridspec_kw=dict(wspace=0, hspace=0))
         for (top, bottom), (title, filters) in zip(axes.T, PANELS.items()):
@@ -87,4 +111,5 @@ if __name__ == "__main__":
     logo()
     if len(sys.argv) > 1:
         for dark in (False, True):
-            growth_curves(sys.argv[1], dark)
+            growth_curves(f"{sys.argv[1]}/psf_growth_curves_all.npz", dark)
+            fit_statistics(f"{sys.argv[1]}/output_catalogue/f200w.cat", dark)

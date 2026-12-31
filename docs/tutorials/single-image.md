@@ -71,14 +71,14 @@ In crowded fields use small cutouts and a small `norm_radius`, so that fewer nei
 ## 4. Build the ePSF
 
 ```python
-builder = epi.EPIBuilder(cutouts, norm_radius=0.1, pixfrac=0.8)
-builder.refine_shifts(n_iterations=12, k_sigma=5.0, convergence_threshold=2e-3)
-epsfs = builder.build_multi_angle_epsf(output_shape=(41, 41), smoothing="full")
+builder = epi.EPIBuilder(cutouts, norm_radius=0.1)
+builder.refine_shifts(n_iterations=12, convergence_threshold=2e-3)
+epsfs = builder.build_multi_angle_epsf(output_shape=(41, 41))
 ```
 
 ![JWST NIRISS F140M ePSF measured in Omega Centauri](../assets/images/jwst-niriss-f140m-epsf.png){ width="380" }
 
-This example used only 39 stars. With this many stars in the field, you can improve the result by approving more.
+The figure was made with only 39 stars. With this many stars in the field, you can approve more: the notebook uses 128.
 
 ## 5. Measure all the stars
 

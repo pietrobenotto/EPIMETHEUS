@@ -42,4 +42,27 @@
   }
   </script>
   {% endif %}
+  {% if page and page.meta and page.meta.dataset %}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Dataset",
+    "name": {{ page.meta.dataset.name | tojson }},
+    "description": {{ page.meta.description | tojson }},
+    "url": "{{ page.canonical_url }}",
+    "keywords": {{ page.meta.dataset.keywords | tojson }},
+    "isAccessibleForFree": true,
+    "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+    "creator": {"@type": "Person", "name": "Pietro Benotto", "affiliation": {"@type": "Organization", "name": "INAF - Osservatorio Astronomico di Padova"}},
+    {% if page.meta.dataset.files %}
+    "distribution": [
+      {% for file in page.meta.dataset.files %}
+      {"@type": "DataDownload", "encodingFormat": "application/zip", "contentUrl": {{ file | tojson }}}{{ "," if not loop.last }}
+      {% endfor %}
+    ],
+    {% endif %}
+    "citation": "https://doi.org/10.1051/0004-6361/202660382"
+  }
+  </script>
+  {% endif %}
 {% endblock %}

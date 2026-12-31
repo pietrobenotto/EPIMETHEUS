@@ -34,7 +34,7 @@ print("sharpness:     ", np.nanmedian(stats["C"]))
 This fits all the stars with the final ePSF. It returns an Astropy table with two statistics:
 
 - **Quality of fit, `q`**: the sum of the absolute residuals in a 5×5 pixel box, divided by the flux of the star. Lower is better. Values above about 0.2 usually indicate artefacts, blended or resolved sources, or very faint stars. It naturally increases for faint stars.
-- **Sharpness, `C`**: the residual in the central pixel divided by the flux. It should scatter around 0. If it is positive for most stars, the ePSF is too broad; if it is negative, the ePSF is too narrow.
+- **Sharpness, `C`**: the residual in the central pixel divided by the flux. It should scatter around 0. If it is positive for most stars, the ePSF is too broad; if it is negative, the ePSF is too narrow. If it changes only for the brightest stars, they are close to saturation: exclude them with a fainter `mag_bright_limit`.
 
 ![Quality of fit and sharpness of stars fitted with a JWST ePSF, as a function of magnitude](../assets/images/epsf-fit-quality-sharpness.png)
 
@@ -70,7 +70,9 @@ You can now give `psf_model` to `PSFPhotometry` or `IterativePSFPhotometry`. Use
 
 ### PSF matching
 
-To measure colours in matched apertures, build the ePSF of each filter with the same pixel scale and position angle. Then compute the matching kernels, for example with [pypher](https://github.com/aboucaud/pypher). In the [paper](https://doi.org/10.1051/0004-6361/202660382), the ePSFs of the HST and NIRCam filters matched in this way to F480M have growth curves that agree within 0.5% at 0.16″ and about 0.1% beyond 0.7″.
+For HST and JWST/NIRCam mosaics of COSMOS, UDS, GOODS-S, Abell 2744, MACS0416 and Abell 370, the [PSF-matching kernels](../psf-matching-kernels.md) are ready to download.
+
+For other images, to measure colours in matched apertures, build the ePSF of each filter with the same pixel scale and position angle. Then compute the matching kernels, for example with [pypher](https://github.com/aboucaud/pypher). Use the finely sampled ePSFs, and then *sample* the kernel at the pixel scale of the images, centred on its peak, instead of summing blocks of pixels: with a sum the matched images are slightly too broad. In the [paper](https://doi.org/10.1051/0004-6361/202660382), the ePSFs of the HST and NIRCam filters matched in this way to F480M have growth curves that agree within 0.5% at 0.16″ and about 0.1% beyond 0.7″. The curves of the released ePSFs are [here](../released-epsfs.md#growth-curves).
 
 ### Galaxy fitting
 

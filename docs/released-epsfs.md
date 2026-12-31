@@ -3,13 +3,18 @@ title: Download HST and JWST NIRCam PSFs
 description: Free empirical effective PSFs in FITS format for JWST NIRCam (F070W to F480M) and HST ACS and WFC3 filters, measured in COSMOS, UDS, GOODS-S, Abell 2744, MACS0416 and Abell 370 mosaics.
 hide:
   - navigation
+dataset:
+  name: Empirical PSFs of HST and JWST/NIRCam filters
+  keywords: [PSF, ePSF, point spread function, JWST, NIRCam, HST, ACS, WFC3, COSMOS, UDS, GOODS-S, Abell 2744, MACS0416, Abell 370]
 ---
 
 # HST and JWST ePSFs
 
 We provide empirical ePSFs for 22 JWST/NIRCam filters (all the wide and medium ones, plus F164N and F187N) and 16 HST filters. They are measured from stars in real mosaics, and can be used without installing EPIMETHEUS.
 
-![Examples of HST and JWST NIRCam effective PSFs](assets/images/hst-jwst-epsf-gallery.png)
+![Effective PSFs of HST and JWST NIRCam filters in the sensor frame](assets/images/hst-jwst-epsf-mosaic-light.png#only-light)
+![Effective PSFs of HST and JWST NIRCam filters in the sensor frame](assets/images/hst-jwst-epsf-mosaic-dark.png#only-dark)
+*ePSFs in the sensor frame, 4″ wide, in logarithmic-like scale. F225W, F625W, F164N and F187N are not shown.*
 
 ## The files
 
@@ -18,6 +23,13 @@ We provide empirical ePSFs for 22 JWST/NIRCam filters (all the wide and medium o
 - They already include the pixel response, so do not convolve them with the pixel again.
 - COSMOS, UDS, GOODS-S and Abell 2744: from mosaics reduced with grizli, as those in the [DAWN JWST Archive](https://dawn-cph.github.io/dja/imaging/v7/), using the stars of these fields together.
 - MACS0416 and Abell 370: from the [CANUCS](https://niriss.github.io/data_release1.html) mosaics.
+- They were built with version 0.11.0. The files of the previous version are in the [history of the repository](https://github.com/pietrobenotto/EPIMETHEUS/commits/main/ePSFs).
+
+!!! warning "F225W"
+    The F225W ePSF comes from a single star, so it is noisy. Use it with care.
+
+!!! tip "Do you need to match the PSF of different filters?"
+    The [PSF-matching kernels](psf-matching-kernels.md) computed from these ePSFs are ready to download, one ZIP for each field.
 
 ## Which one should I use?
 
@@ -106,6 +118,14 @@ To download all the files, clone the [repository](https://github.com/pietrobenot
 | F125W | [FITS](https://github.com/pietrobenotto/EPIMETHEUS/raw/main/ePSFs/f125w_angle_0.fits) | [FITS](https://github.com/pietrobenotto/EPIMETHEUS/raw/main/ePSFs/f125w_COSMOS.fits) | [FITS](https://github.com/pietrobenotto/EPIMETHEUS/raw/main/ePSFs/f125w_UDS.fits) | [FITS](https://github.com/pietrobenotto/EPIMETHEUS/raw/main/ePSFs/f125w_GS.fits) | [FITS](https://github.com/pietrobenotto/EPIMETHEUS/raw/main/ePSFs/f125w_A2744.fits) | [FITS](https://github.com/pietrobenotto/EPIMETHEUS/raw/main/ePSFs/f125w_MACS0416.fits) | [FITS](https://github.com/pietrobenotto/EPIMETHEUS/raw/main/ePSFs/f125w_A370.fits) |
 | F140W | [FITS](https://github.com/pietrobenotto/EPIMETHEUS/raw/main/ePSFs/f140w_angle_0.fits) | [FITS](https://github.com/pietrobenotto/EPIMETHEUS/raw/main/ePSFs/f140w_COSMOS.fits) | [FITS](https://github.com/pietrobenotto/EPIMETHEUS/raw/main/ePSFs/f140w_UDS.fits) | [FITS](https://github.com/pietrobenotto/EPIMETHEUS/raw/main/ePSFs/f140w_GS.fits) | [FITS](https://github.com/pietrobenotto/EPIMETHEUS/raw/main/ePSFs/f140w_A2744.fits) | [FITS](https://github.com/pietrobenotto/EPIMETHEUS/raw/main/ePSFs/f140w_MACS0416.fits) | [FITS](https://github.com/pietrobenotto/EPIMETHEUS/raw/main/ePSFs/f140w_A370.fits) |
 | F160W | [FITS](https://github.com/pietrobenotto/EPIMETHEUS/raw/main/ePSFs/f160w_angle_0.fits) | [FITS](https://github.com/pietrobenotto/EPIMETHEUS/raw/main/ePSFs/f160w_COSMOS.fits) | [FITS](https://github.com/pietrobenotto/EPIMETHEUS/raw/main/ePSFs/f160w_UDS.fits) | [FITS](https://github.com/pietrobenotto/EPIMETHEUS/raw/main/ePSFs/f160w_GS.fits) | [FITS](https://github.com/pietrobenotto/EPIMETHEUS/raw/main/ePSFs/f160w_A2744.fits) | [FITS](https://github.com/pietrobenotto/EPIMETHEUS/raw/main/ePSFs/f160w_MACS0416.fits) | [FITS](https://github.com/pietrobenotto/EPIMETHEUS/raw/main/ePSFs/f160w_A370.fits) |
+
+## Growth curves
+
+The upper panels show the flux of each ePSF within a radius, divided by that of F480M. In the lower panels each ePSF was first convolved with the [kernel](psf-matching-kernels.md) that matches it to F480M. F225W, F625W, F164N and F187N are not shown.
+
+![Growth curves of HST and JWST NIRCam ePSFs relative to F480M, before and after PSF matching](assets/images/hst-jwst-epsf-growth-curves.png)
+
+F070W is undersampled with pixels of 0.04″. The figure is for a source centred on a pixel; the flux of a real source also depends on its position within the pixel, by about 1% at 0.16″.
 
 ## Citation
 

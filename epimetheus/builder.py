@@ -24,12 +24,14 @@ sub-pixel phases.
       (``stack(base_epsf=ePSF)``). The drizzle kernel then smooths only the
       correction, which goes to zero at convergence, so the kernel does not
       broaden the final ePSF.
-   c. Smooth the ePSF (``smooth_epsf``), as Anderson & King do, because the
-      residuals barely constrain patterns finer than a native pixel.
+   c. Smooth the ePSF, as Anderson & King do, because the residuals barely
+      constrain patterns finer than a native pixel. The smoothing removes
+      the structure finer than the PSF can have, on a scale set by its FWHM
+      (``limit_frequencies``).
 
 3. **Final products** (``build_multi_angle_epsf``). One last fit, then one
    residual update per output angle, with outlier rejection done on each
-   star's residuals in native pixels.
+   star's residuals in native pixels, and the same smoothing.
 
 Conventions
 -----------
@@ -50,7 +52,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.colors import AsinhNorm
 from scipy.optimize import minimize
-from scipy.ndimage import convolve, map_coordinates
+from scipy.ndimage import map_coordinates
 from astropy.io import fits
 from astropy.stats import sigma_clipped_stats
 from astropy.convolution import interpolate_replace_nans, Gaussian2DKernel
@@ -170,64 +172,35 @@ def epsf_to_native_grid(epsf: np.ndarray, upsample_factor: int) -> np.ndarray:
     return native / total if total != 0 else native
 
 
-def polynomial_smoothing_kernel(size: int, degree: int) -> np.ndarray:
+def limit_frequencies(epsf: np.ndarray, fwhm: float, cutoff: float = 1.0) -> np.ndarray:
     """
-    2D Savitzky-Golay kernel: convolving with it replaces each pixel by the
-    value of a least-squares polynomial of total ``degree`` fitted to the
-    ``size x size`` box around it.
-    """
-    half = size // 2
-    y, x = np.mgrid[-half:half + 1, -half:half + 1].astype(float)
-    terms = [(y ** i * x ** j).ravel() for i in range(degree + 1) for j in range(degree + 1 - i)]
-    return np.linalg.pinv(np.array(terms).T)[0].reshape(size, size)
+    Remove from an ePSF the structure too fine to be real, on a scale set by
+    its FWHM.
 
-
-def smooth_epsf(epsf: np.ndarray, fwhm: float, mode: str = "full",
-                r_inner: float = 1.5, r_outer: float = 2.5) -> np.ndarray:
-    """
-    Smooth an oversampled ePSF with 5x5 polynomial (Savitzky-Golay) kernels.
-
-    Structure finer than a native pixel is barely constrained by the data, so
-    it must be limited by a smoothness condition, as in Anderson & King (2000).
-
-    - Core (``r < r_inner * fwhm``): degree 4, which follows a peak closely.
-      Only with ``mode='full'``; with ``'wings'`` the core is left unchanged.
-    - Wings (``r > r_outer * fwhm``): degree 2, which removes more noise.
-    - The two are blended linearly in between.
-
-    If the FWHM is below 3 px (typically ``upsample_factor = 1``), a 5x5
-    polynomial would erase real structure. Then only a mild filter is used,
-    which removes pixel-to-pixel alternation, starting twice as far out, and
-    ``'full'`` and ``'wings'`` do the same.
+    A telescope passes no spatial frequency above ``D / lambda``, and the FWHM
+    of its PSF is about ``lambda / D``. Frequencies above about ``1 / fwhm``
+    are therefore noise or the imprint of the native pixels, for any filter
+    and pixel scale. Frequencies up to ``cutoff / fwhm`` are kept unchanged,
+    those above ``1.5 * cutoff / fwhm`` are removed, with a cosine taper in
+    between. The total flux is conserved.
 
     Parameters
     ----------
     epsf : 2D array
-        Oversampled ePSF centred at ``center_index`` of its shape.
+        ePSF that goes to zero at the edges (the filter is periodic).
     fwhm : float
-        FWHM in pixels of ``epsf``. The core smoothing needs a well-sampled
-        peak: below about 3.5 px it broadens the ePSF, so use ``'wings'``.
-    mode : {'full', 'wings', 'none'}
-    r_inner, r_outer : float
-        Blending radii, in units of ``fwhm``.
+        FWHM in pixels of ``epsf``.
+    cutoff : float
+        Start of the taper, in units of ``1 / fwhm``. Lower is smoother.
+        Below 1 it removes real structure and broadens the ePSF; at 2 or more
+        most artifacts of the core are left.
     """
-    if mode == "none":
-        return epsf
-    if mode not in ("full", "wings"):
-        raise ValueError(f"smoothing must be 'full', 'wings' or 'none', not {mode!r}")
-    if fwhm < 3.0:
-        # Coarse grid (e.g. upsample_factor = 1): remove only the checkerboard.
-        taps = np.array([-1.0, 4.0, 10.0, 4.0, -1.0]) / 16.0
-        core = epsf
-        wings = convolve(epsf, np.outer(taps, taps), mode="nearest")
-        r_inner, r_outer = 2.0 * r_inner, 2.0 * r_outer
-    else:
-        core = convolve(epsf, polynomial_smoothing_kernel(5, 4), mode="nearest") if mode == "full" else epsf
-        wings = convolve(epsf, polynomial_smoothing_kernel(5, 2), mode="nearest")
-    y, x = np.indices(epsf.shape)
-    r = np.hypot(y - center_index(epsf.shape[0]), x - center_index(epsf.shape[1])) / fwhm
-    blend = np.clip((r - r_inner) / (r_outer - r_inner), 0.0, 1.0)
-    return (1.0 - blend) * core + blend * wings
+    if cutoff <= 0:
+        raise ValueError(f"cutoff must be positive, not {cutoff}")
+    freq_y, freq_x = np.meshgrid(*[np.fft.fftfreq(n) for n in epsf.shape], indexing="ij")
+    start = cutoff / fwhm
+    taper = np.clip((np.hypot(freq_y, freq_x) - start) / (0.5 * start), 0.0, 1.0)
+    return np.fft.ifft2(np.fft.fft2(epsf) * 0.5 * (1.0 + np.cos(np.pi * taper))).real
 
 
 # =============================================================================
@@ -312,11 +285,12 @@ class EPIBuilder:
         statistics images. The final stacks default to
         ``min(pixfrac, 1/upsample_factor)``.
     kernel : str
-        Drizzle kernel. Default ``"gaussian"``.
+        Drizzle kernel. Default ``"square"``, which leaves no gaps in the
+        coverage of each star.
 
     Typical use
     -----------
-    >>> builder = EPIBuilder(cutouts, norm_radius=0.1, pixfrac=0.4)
+    >>> builder = EPIBuilder(cutouts, norm_radius=0.1)
     >>> result = builder.refine_shifts(n_iterations=30, convergence_threshold=1e-3)
     >>> epsfs = builder.build_multi_angle_epsf(output_shape=(15, 15))
     >>> stats = builder.get_fit_statistics()
@@ -328,11 +302,14 @@ class EPIBuilder:
     DEFAULT_MIN_FIT_SIZE = 5  # data px, smallest side of the fitting patch
     DEFAULT_FIT_ORDER = 3
     DEFAULT_K_SIGMA = 3.0
+    DEFAULT_MAXITERS_REJECTION = 10  # it stops earlier when nothing more is rejected
     DEFAULT_MAXITERS = 10
     DEFAULT_NORM_RADIUS = 0.2  # arcsec
-    DEFAULT_PIXFRAC = 0.4
-    DEFAULT_KERNEL = "gaussian"
-    DEFAULT_MODEL_ERROR_FRACTION = 0.05  # allowed fractional ePSF error in outlier rejection
+    DEFAULT_PIXFRAC = 0.75
+    DEFAULT_KERNEL = "square"
+    DEFAULT_MODEL_ERROR_FRACTION = 0.5  # allowed fractional ePSF error in outlier rejection
+    DEFAULT_PSF_SCATTER = 0.05  # fractional star-to-star PSF differences, in the weights
+    DEFAULT_FREQUENCY_LIMIT = 1.0  # units of 1/FWHM, smoothing of the ePSF
 
     def __init__(self, cutouts: StarCutouts, norm_radius: float = DEFAULT_NORM_RADIUS,
                  pixfrac: float = DEFAULT_PIXFRAC, kernel: str = DEFAULT_KERNEL):
@@ -921,13 +898,14 @@ class EPIBuilder:
               k_sigma: float = DEFAULT_K_SIGMA,
               stack_kernel: Optional[str] = None,
               stack_pixfrac: Optional[float] = None,
-              maxiters_rejection: int = 2,
+              maxiters_rejection: int = DEFAULT_MAXITERS_REJECTION,
               remove_background: bool = True,
               base_epsf: Optional[np.ndarray] = None,
               model_epsf: Optional[np.ndarray] = None,
               weight_mode: Literal['pixel', 'star'] = 'pixel',
               model_error_fraction: float = DEFAULT_MODEL_ERROR_FRACTION,
-              smoothing: Literal['full', 'wings', 'none'] = 'full',
+              frequency_limit: Optional[float] = DEFAULT_FREQUENCY_LIMIT,
+              psf_scatter: float = DEFAULT_PSF_SCATTER,
               verbose: bool = True) -> np.ndarray:
         """
         Combine all stars prepared by `_align_star_internal` into one ePSF.
@@ -979,13 +957,26 @@ class EPIBuilder:
             weights include the star's own Poisson noise, which would
             otherwise make the weighting depend on phase in the core.
         model_error_fraction : float
-            Fractional model error allowed in residual-mode rejection.
-        smoothing : {'full', 'wings', 'none'}
-            Residual mode only: smooth the
-            updated ePSF (`smooth_epsf`), either everywhere or only outside
-            its core. The drizzle kernel hardly sees patterns finer than a
-            native pixel, so without this they are barely corrected: noise
-            builds up as a checkerboard and the core keeps drifting.
+            Fractional model error allowed in residual-mode rejection. If it
+            is too small (e.g. 0.05), good core pixels are rejected because
+            the PSF of the star is slightly different from the ePSF.
+        frequency_limit : float or None
+            Residual mode only: smooth the updated ePSF by removing the
+            frequencies above ``frequency_limit / FWHM`` (`limit_frequencies`).
+            The drizzle kernel hardly sees patterns finer than a native
+            pixel, so without this they are barely corrected and noise builds
+            up in the core. None turns it off.
+        psf_scatter : float
+            Residual mode only: fractional difference between the PSFs of
+            single stars, added to the noise of each pixel in the weights::
+
+                variance = var_noise + (psf_scatter * model)**2
+
+            With 0 the weights are the noise only, and grow as the flux
+            squared: the few brightest stars decide the core alone, together
+            with their non-linearity and their local PSF. With this term all
+            the well-exposed stars count about the same in the core, while the
+            wings are still weighted by the noise.
         verbose : bool
             Print progress.
 
@@ -1061,7 +1052,10 @@ class EPIBuilder:
                 native_weight = np.where(good, star_weight, 0.0)
 
             # Inverse variance of the scaled data, rescaled so the largest factor is ~1.
-            weight_map = native_weight * (1.0 / data_scale**2) / max_inverse_scale_squared
+            weight_map = native_weight * (1.0 / data_scale**2)
+            if residual_mode and psf_scatter > 0:
+                weight_map = weight_map / (1.0 + weight_map * (psf_scatter * models[star_index]) ** 2)
+            weight_map = weight_map / max_inverse_scale_squared
 
             driz.add_image(
                 data=scaled_data.astype(np.float32),
@@ -1079,8 +1073,8 @@ class EPIBuilder:
         if residual_mode:
             # Empty output pixels received a zero correction, so the base value is kept.
             stacked = base_epsf + drizzled
-            if smoothing != 'none':
-                stacked = smooth_epsf(stacked, self.compute_fwhm(base_epsf), mode=smoothing)
+            if frequency_limit is not None:
+                stacked = limit_frequencies(stacked, self.compute_fwhm(base_epsf), frequency_limit)
             self._last_residual_rms = float(np.std(drizzled[central_region]))
             if verbose:
                 print(f"  Residual RMS (central region): {self._last_residual_rms:.3e}")
@@ -1494,7 +1488,7 @@ class EPIBuilder:
                       max_shift: float = DEFAULT_MAX_SHIFT,
                       fit_order: int = DEFAULT_FIT_ORDER,
                       max_step: Optional[float] = DEFAULT_MAX_STEP,
-                      maxiters_rejection: int = 2,
+                      maxiters_rejection: int = DEFAULT_MAXITERS_REJECTION,
                       convergence_threshold: float = 1e-3,
                       fwhm_fraction: float = 3,
                       recenter_epsf: bool = True,
@@ -1502,7 +1496,9 @@ class EPIBuilder:
                       normalize: bool = True,
                       initial_rejection_mode: Optional[Literal['none', 'weighted', 'mad']] = None,
                       weight_mode: Literal['pixel', 'star'] = 'pixel',
-                      smoothing: Literal['full', 'wings', 'none'] = 'full',
+                      model_error_fraction: float = DEFAULT_MODEL_ERROR_FRACTION,
+                      frequency_limit: Optional[float] = DEFAULT_FREQUENCY_LIMIT,
+                      psf_scatter: float = DEFAULT_PSF_SCATTER,
                       verbose: bool = True) -> RefinementResult:
         """
         Refine the star positions and the ePSF together (Anderson & King
@@ -1565,8 +1561,12 @@ class EPIBuilder:
             Rejection for the initial direct stack.
         weight_mode : {'pixel', 'star'}
             See `stack`.
-        smoothing : {'full', 'wings', 'none'}
+        model_error_fraction : float
+            Fractional model error allowed in the rejection (see `stack`).
+        frequency_limit : float or None
             Smoothing of the ePSF at each update (see `stack`).
+        psf_scatter : float
+            Star-to-star PSF differences, in the weights (see `stack`).
         verbose : bool
             Print progress.
 
@@ -1666,7 +1666,9 @@ class EPIBuilder:
                 remove_background=remove_background,
                 base_epsf=epsf_used_for_fit,
                 weight_mode=weight_mode,
-                smoothing=smoothing,
+                model_error_fraction=model_error_fraction,
+                frequency_limit=frequency_limit,
+                psf_scatter=psf_scatter,
                 verbose=verbose,
             )
             residual_rms_history.append(self._last_residual_rms)
@@ -1741,13 +1743,14 @@ class EPIBuilder:
                                output_shape: Optional[Tuple[int, int] | np.ndarray] = None,
                                rejection_mode: Literal['none', 'weighted', 'mad'] = 'mad',
                                k_sigma: float = DEFAULT_K_SIGMA,
-                               maxiters_rejection: int = 2,
+                               maxiters_rejection: int = DEFAULT_MAXITERS_REJECTION,
                                fine_rotation: bool = False,
                                remove_background: bool = True,
                                normalize: bool = True,
                                weight_mode: Literal['pixel', 'star'] = 'pixel',
                                model_error_fraction: float = DEFAULT_MODEL_ERROR_FRACTION,
-                               smoothing: Literal['full', 'wings', 'none'] = 'wings',
+                               frequency_limit: Optional[float] = DEFAULT_FREQUENCY_LIMIT,
+                               psf_scatter: float = DEFAULT_PSF_SCATTER,
                                verbose: bool = True,
                                show_plots: bool = True,
                                save_fits: bool = True) -> Dict[str, np.ndarray]:
@@ -1769,7 +1772,8 @@ class EPIBuilder:
            c. do one residual update, ``base + drizzle(data - model)``,
               sigma-clipping each star's native residuals against the model
               (``rejection_mode``). Unlike a direct stack, this adds no
-              kernel blur, and the rejection has no phase bias;
+              kernel blur, and the rejection has no phase bias. Then smooth
+              (``frequency_limit``);
            d. crop to ``output_shape`` and normalise to sum 1.
 
         Saved products (if ``save_fits``) in ``<cache_dir>/output_psf/``:
@@ -1806,8 +1810,10 @@ class EPIBuilder:
             See `stack`.
         model_error_fraction : float
             Fractional model error allowed in the rejection.
-        smoothing : {'full', 'wings', 'none'}
+        frequency_limit : float or None
             Smoothing of the final ePSF (see `stack`).
+        psf_scatter : float
+            Star-to-star PSF differences, in the weights (see `stack`).
         verbose, show_plots, save_fits : bool
             Output control.
 
@@ -1902,7 +1908,8 @@ class EPIBuilder:
                 model_epsf=self.current_epsf,
                 weight_mode=weight_mode,
                 model_error_fraction=model_error_fraction,
-                smoothing=smoothing,
+                frequency_limit=frequency_limit,
+                psf_scatter=psf_scatter,
                 verbose=verbose,
             )
 

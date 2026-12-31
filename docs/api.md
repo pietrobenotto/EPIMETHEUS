@@ -38,6 +38,6 @@ The main classes are available directly from the package, for example `epimetheu
 
 ::: epimetheus.builder.RefinementResult
 
-::: epimetheus.builder.smooth_epsf
+::: epimetheus.builder.limit_frequencies
 
 ::: epimetheus.builder.epsf_to_native_grid

@@ -1,5 +1,5 @@
 site_name: EPIMETHEUS
-site_description: Python package for building effective PSFs (ePSFs) from JWST, HST and other astronomical images and mosaics, with ready-to-use ePSFs for HST and JWST/NIRCam filters.
+site_description: Python package for building effective PSFs (ePSFs) from JWST, HST and other astronomical images and mosaics, with ready-to-use ePSFs and PSF-matching kernels for HST and JWST/NIRCam filters.
 site_author: Pietro Benotto
 site_url: https://pietrobenotto.github.io/EPIMETHEUS/
 repo_url: https://github.com/pietrobenotto/EPIMETHEUS
@@ -51,7 +51,9 @@ nav:
       - Comparison with other tools: guide/comparison.md
       - FAQ and troubleshooting: guide/faq.md
   - HST and JWST ePSFs: released-epsfs.md
+  - PSF-matching kernels: psf-matching-kernels.md
   - API reference: api.md
+  - Changelog: changelog.md
   - Cite: citation.md
   - About the author: https://pietrobenotto.github.io/
 

@@ -13,7 +13,7 @@ A few tens of good stars are generally enough. The exact number depends on how b
 
 ### Can I use saturated stars?
 
-No. Exclude them with `mag_bright_limit` in `select_stars`. On the diagnostic plot, saturated stars leave the horizontal sequence at the bright end.
+No. Exclude them with `mag_bright_limit` in `select_stars`. On the diagnostic plot, saturated stars leave the horizontal sequence at the bright end. Exclude also the stars just below saturation: see how to choose [`mag_bright_limit`](parameters.md#star-selection).
 
 ### Which file should I use, the native or the finely sampled one?
 
@@ -43,6 +43,14 @@ Do not call `cutouts.save_catalogue()` afterwards, or the stars outside the regi
 
 Yes, with `variance_type="weight"`. The error map can also be a variance (`"var"`) or a standard deviation (`"rms"`), and must be aligned with the science image. Without it, EPIMETHEUS estimates the noise from the background of each cutout, which is less accurate.
 
+### Can I get the native ePSF by binning the finely sampled one?
+
+No. The ePSF already includes the response of the pixel, so summing blocks of pixels would apply it twice and give a PSF that is too broad. *Sample* it at the pixel centres instead. EPIMETHEUS already saves this version; for other cases use `epimetheus.builder.epsf_to_native_grid`.
+
+### I see a ghost or an excess of light in the wings
+
+It is usually a neighbouring source that was not completely masked. Use `rejection_mode="mad"` (the default) with a lower `k_sigma`, such as 2.5. If it remains, one of the stars is probably a galaxy with a bright nucleus: check the stars again.
+
 ## Running the code
 
 ### Can I skip the visual check?
@@ -68,6 +76,10 @@ All stars already have a decision, read from a previous run in `./epi/epsf_cat/<
 
 SExtractor results are saved and reused. Run `run_sextractor(force_rerun=True)`. For the position angles, use `query_pa(..., force_recomputation=True)`.
 
+### `unexpected keyword argument 'smoothing'`
+
+This option was replaced by `frequency_limit`, which adapts to the FWHM and is on by default. Remove `smoothing` from your code.
+
 ### `UnboundLocalError` in `query_pa`
 
 This happens in version 0.9.0 and earlier when `is_niriss` is not given. Update with `pip install --upgrade epimetheus-psf`.
@@ -91,6 +103,10 @@ The pixel scales of the images must be multiples of each other, such as 0.02″ 
 ### `SExtractor is required but not found`
 
 See [Installation](../installation.md#1-install-sextractor).
+
+### How do I match the PSF of HST and JWST images?
+
+Convolve each image with a kernel that takes its PSF to that of the reddest filter. The [PSF-matching kernels](../psf-matching-kernels.md) for HST and NIRCam filters are ready to download for six fields. For other images, see [PSF matching](outputs.md#psf-matching).
 
 ## Something else?
 

@@ -1,6 +1,6 @@
 ---
 title: EPIMETHEUS - build PSFs from JWST and HST mosaics in Python
-description: EPIMETHEUS is an open-source Python package that builds effective PSFs (ePSFs) from JWST, HST and other astronomical images and mosaics, accounting for exposures taken at different position angles. Ready-to-use HST and NIRCam ePSFs are included.
+description: EPIMETHEUS is an open-source Python package that builds effective PSFs (ePSFs) from JWST, HST and other astronomical images and mosaics, accounting for exposures taken at different position angles. Ready-to-use HST and NIRCam ePSFs and PSF-matching kernels are included.
 ---
 
 # EPIMETHEUS
@@ -18,12 +18,14 @@ pip install epimetheus-psf
 
 [Get started](quickstart.md){ .md-button .md-button--primary }
 [Download HST and JWST ePSFs](released-epsfs.md){ .md-button }
+[Download PSF-matching kernels](psf-matching-kernels.md){ .md-button }
 
 ## What do you need?
 
 | I want to… | Go to |
 |---|---|
 | use a ready-made PSF for a JWST/NIRCam or HST filter | [HST and JWST ePSFs](released-epsfs.md) |
+| match the PSF of JWST and HST images | [PSF-matching kernels](psf-matching-kernels.md) |
 | build a PSF from a JWST or HST mosaic | [Mosaic tutorial](tutorials/mosaics.md) |
 | build a PSF from one image, without rotations | [Single-image tutorial](tutorials/single-image.md) |
 | understand the method | [How it works](guide/how-it-works.md) |

@@ -65,6 +65,13 @@ The complete notebooks of the two tutorials are in the [examples folder](https:/
 
 In the [ePSFs folder](https://github.com/pietrobenotto/EPIMETHEUS/tree/release/ePSFs), we release ePSFs for 16 HST filters and 22 JWST/NIRCam filters (all the wide and medium ones, plus F164N and F187N). We computed the ePSF using the data from the COSMOS, UDS, GOODS-S and Abell 2744 fields simultaneously on 40 mas pixel mosaics produced with grizli, as the ones available on the [DJA](https://dawn-cph.github.io/dja/imaging/v7/). We also included MACS0416 and A370 40 mas/px ePSFs from [CANUCS](https://niriss.github.io/data_release1.html). See the [list of filters and fields](https://pietrobenotto.github.io/EPIMETHEUS/released-epsfs/).
 
+## PSF-matching kernels for HST and JWST
+
+Convolution kernels that match HST and JWST/NIRCam images to the PSF of F480M (and F090W and F115W also to F200W), computed from these ePSFs. Download all the kernels of a field:
+[COSMOS](https://github.com/pietrobenotto/EPIMETHEUS/raw/main/kernels/epimetheus_kernels_COSMOS.zip) · [UDS](https://github.com/pietrobenotto/EPIMETHEUS/raw/main/kernels/epimetheus_kernels_UDS.zip) · [GOODS-S](https://github.com/pietrobenotto/EPIMETHEUS/raw/main/kernels/epimetheus_kernels_GS.zip) · [Abell 2744](https://github.com/pietrobenotto/EPIMETHEUS/raw/main/kernels/epimetheus_kernels_A2744.zip) · [MACS0416](https://github.com/pietrobenotto/EPIMETHEUS/raw/main/kernels/epimetheus_kernels_MACS0416.zip) · [Abell 370](https://github.com/pietrobenotto/EPIMETHEUS/raw/main/kernels/epimetheus_kernels_A370.zip) · [Sensor frame](https://github.com/pietrobenotto/EPIMETHEUS/raw/main/kernels/epimetheus_kernels_angle_0.zip)
+
+See [how to use them and the single files](https://pietrobenotto.github.io/EPIMETHEUS/psf-matching-kernels/).
+
 ## License
 
 This project is licensed under the [GNU General Public License v3.0](LICENSE). It includes a copy of [sewpy](https://github.com/megalut/sewpy), a Python wrapper for SExtractor, also distributed under the GPL v3.0.

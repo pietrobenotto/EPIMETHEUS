@@ -97,7 +97,7 @@ for name in fields:
     )
     selector.run_sextractor()
     selector.select_stars(
-        expected_ratio=0.80, ratio_tolerance=0.03, mag_limit=25.0, mag_bright_limit=20.0
+        expected_ratio=0.80, ratio_tolerance=0.03, mag_limit=25.0, mag_bright_limit=20.2
     )
     selector.plot_diagnostic(mag_lim=28)
     star_catalogues[name] = selector.save_star_catalogue()
@@ -150,7 +150,24 @@ The rotation is measured *after* removing the PA of the mosaic, so it should be 
 ```python
 for i in range(len(cutouts.stars)):
     cutouts.compute_shift_gaussian(i)
-    cutouts.compute_rotation(i, **rotation_settings)
+    cutouts.compute_rotation(i, force_recomputation=True, **rotation_settings)
+
+for name in fields:
+    rotations = [star.rotation for star in cutouts.stars
+                 if star.image_name == name and star.rotation is not None]
+    print(name, np.round(np.sort(rotations), 1))
+```
+
+Most stars should be close to 0°. A second, smaller group at another angle is normal: these stars were observed at another PA and are left out. If instead **most** stars gather around another value, the most common PA of the exposures is not the one of the stars. Correct it and repeat from step 4:
+
+```python
+images["M0416"].update_best_PA(images["M0416"].best_PA - rotation)  # PA in use minus the common rotation
+```
+
+If all the mosaics have the same offset, check `angle_of_one_spike` instead. Now discard the stars with another orientation and prepare the others:
+
+```python
+for i in range(len(cutouts.stars)):
     cutouts.mask_star_bad_rotation(i, angle_tolerance=2.0)  # degrees
     cutouts.align_and_rotate_star(i)
     cutouts.normalize_star(i, norm_radius=1.0)              # arcsec
@@ -167,19 +184,19 @@ reviewer = epi.StarReviewer(cutouts)
 reviewer.run()
 ```
 
-Reject stars with close neighbours, artefacts or an uneven background. Press **Finish** when you have enough stars. Your choices are saved in `./epi/epsf_cat/`, so you will not have to repeat them.
+Reject stars with close neighbours, artefacts or an uneven background. Reject also galaxies with a bright nucleus, which look like a star with a faint halo and weak spikes. Do not reject a star only because it is faint. Press **Finish** when you have enough stars. Your choices are saved in `./epi/epsf_cat/`, so you will not have to repeat them.
 
 ## 8. Build one ePSF per mosaic
 
 ```python
-builder = epi.EPIBuilder(cutouts, norm_radius=1.0, pixfrac=0.4)
+builder = epi.EPIBuilder(cutouts, norm_radius=1.0)
 builder.refine_shifts(n_iterations=12, convergence_threshold=2e-3)
 builder.plot_convergence_results()
 ```
 
 ![Convergence of the star positions while building the ePSF](../assets/images/epsf-shift-convergence.png)
 
-The corrections to the star positions should decrease and scatter around zero. Now build the ePSFs:
+The other parameters have defaults that work for most filters: outliers are rejected at 3 sigma with the MAD, and the ePSF is smoothed according to its FWHM. See [Choosing parameters](../guide/parameters.md#building-the-epsf) to change them. The corrections to the star positions should decrease and scatter around zero. Now build the ePSFs:
 
 ```python
 epsfs = builder.build_multi_angle_epsf(
@@ -199,4 +216,4 @@ stats = builder.get_fit_statistics()
 print(np.nanmedian(stats["q"]), np.nanmedian(stats["C"]))
 ```
 
-In this example the median quality of fit is 0.048 and the median sharpness is 0.002, so the ePSF describes the stars well. See [Outputs and quality checks](../guide/outputs.md#is-my-epsf-good) for what these numbers mean.
+In this example the median quality of fit is 0.038 and the median sharpness is 0.002, so the ePSF describes the stars well. See [Outputs and quality checks](../guide/outputs.md#is-my-epsf-good) for what these numbers mean.

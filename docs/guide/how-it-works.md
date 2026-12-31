@@ -14,7 +14,7 @@ A mosaic combines exposures taken at different times and often with different te
 
 ## The steps
 
-**1. Orientation of the mosaic.** EPIMETHEUS retrieves the position angles of the exposures that cover the field and takes the most common one.
+**1. Orientation of the mosaic.** EPIMETHEUS retrieves the position angles of the exposures that cover the field and takes the most common one. You can compare it with the orientation measured on the stars, and correct it.
 
 **2. Star selection.** SExtractor measures every source in two apertures. Point sources have a constant ratio between the two fluxes, so they are easy to separate from galaxies. The sample is refined with sigma clipping.
 
@@ -28,12 +28,13 @@ A mosaic combines exposures taken at different times and often with different te
 
 - the position and flux of every star are fitted again with the current ePSF;
 - the difference between the stars and the model is stacked and added to the ePSF;
-- outlier pixels, such as neighbouring sources, are rejected with the median absolute deviation (MAD);
-- the ePSF is lightly smoothed.
+- outlier pixels, such as neighbouring sources, are rejected with the median absolute deviation (MAD), in repeated passes;
+- stars are weighted by their noise plus a small difference expected between the PSFs of single stars, so that a few very bright stars do not decide the core alone;
+- the ePSF is smoothed by removing only the spatial frequencies above 1/FWHM, which the PSF cannot have. The smoothing therefore adapts to every filter and pixel scale.
 
 Because only the residuals are stacked, the drizzle kernel does not broaden the final ePSF. The procedure stops when the star positions no longer change.
 
-**7. Final ePSFs.** One ePSF is built for each orientation you ask for. Shift, rotation and resampling are applied together, starting each time from the original cutouts.
+**7. Final ePSFs.** One ePSF is built for each orientation you ask for. Shift, rotation and resampling are applied together, starting each time from the original cutouts. The version at the pixel scale of the images is sampled from the fine one at the pixel centres.
 
 ## Limitations
 

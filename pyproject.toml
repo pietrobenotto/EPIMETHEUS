@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "epimetheus-psf"
-version = "0.9.1"
+version = "0.11.0"
 description = "Effective PSF inferred from mosaics. A customizable Python library that manages everything from star extraction to star selection, orientation measurements and stacking."
 readme = "README.md"
 license = "GPL-3.0-only"
@@ -13,7 +13,7 @@ authors = [
     {name = "Pietro Benotto", email = "pietro.benotto@inaf.it"}
 ]
 requires-python = ">=3.10"
-keywords = ["astronomy", "PSF", "ePSF", "point spread function", "JWST", "NIRCam", "HST", "mosaics", "photometry"]
+keywords = ["astronomy", "PSF", "ePSF", "point spread function", "JWST", "NIRCam", "HST", "mosaics", "photometry", "PSF matching"]
 
 # Core Python dependencies
 dependencies = [
@@ -38,6 +38,7 @@ classifiers = [
 
 [project.urls]
 Documentation = "https://pietrobenotto.github.io/EPIMETHEUS/"
+"PSF-matching kernels" = "https://pietrobenotto.github.io/EPIMETHEUS/psf-matching-kernels/"
 Source = "https://github.com/pietrobenotto/EPIMETHEUS"
 Issues = "https://github.com/pietrobenotto/EPIMETHEUS/issues"
 Paper = "https://doi.org/10.1051/0004-6361/202660382"

@@ -2,7 +2,7 @@
 title: Download HST and JWST NIRCam PSFs
 description: Free empirical effective PSFs in FITS format for JWST NIRCam (F070W to F480M) and HST ACS and WFC3 filters, measured in COSMOS, UDS, GOODS-S, Abell 2744, MACS0416 and Abell 370 mosaics.
 hide:
-  - navigation
+  - toc
 dataset:
   name: Empirical PSFs of HST and JWST/NIRCam filters
   keywords: [PSF, ePSF, point spread function, JWST, NIRCam, HST, ACS, WFC3, COSMOS, UDS, GOODS-S, Abell 2744, MACS0416, Abell 370]
@@ -10,46 +10,36 @@ dataset:
 
 # HST and JWST ePSFs
 
-We provide empirical ePSFs for 22 JWST/NIRCam filters (all the wide and medium ones, plus F164N and F187N) and 16 HST filters. They are measured from stars in real mosaics, and can be used without installing EPIMETHEUS.
+Empirical ePSFs of 22 JWST/NIRCam filters (all the wide and medium ones, F164N and F187N) and 16 HST filters, measured from stars in the mosaics of six fields. [Download](#download) · [Growth curves](#growth-curves) · [Citation](#citation)
 
 ![Effective PSFs of HST and JWST NIRCam filters in the sensor frame](assets/images/hst-jwst-epsf-mosaic-light.png#only-light)
 ![Effective PSFs of HST and JWST NIRCam filters in the sensor frame](assets/images/hst-jwst-epsf-mosaic-dark.png#only-dark)
-*ePSFs in the sensor frame, 4″ wide, in logarithmic-like scale. F225W, F625W, F164N and F187N are not shown.*
+*ePSFs in the sensor frame, 4″ wide, asinh scale. F225W, F625W, F164N and F187N are not shown.*
 
-## The files
+## Format
 
-- FITS images of 101 × 101 pixels, centred, with a sum of 1.
-- Pixel scale: **0.04″ (40 mas)**. The scale is not written in the header.
-- They already include the pixel response, so do not convolve them with the pixel again.
-- COSMOS, UDS, GOODS-S and Abell 2744: from mosaics reduced with grizli, as those in the [DAWN JWST Archive](https://dawn-cph.github.io/dja/imaging/v7/), using the stars of these fields together.
-- MACS0416 and Abell 370: from the [CANUCS](https://niriss.github.io/data_release1.html) mosaics.
-- They were built with version 0.11.0. The files of the previous version are in the [history of the repository](https://github.com/pietrobenotto/EPIMETHEUS/commits/main/ePSFs).
+Each file is a FITS image of 101 × 101 pixels, centred and normalised to a sum of 1. The pixel scale is **0.04″ (40 mas)** and is not written in the header. The ePSFs include the pixel response, so they must not be convolved with the pixel again.
 
-!!! warning "F225W"
-    The F225W ePSF comes from a single star, so it is noisy. Use it with care.
+The ePSFs of COSMOS, UDS, GOODS-S and Abell 2744 are built from the stars of these four fields together, on mosaics reduced with grizli like those of the [DAWN JWST Archive](https://dawn-cph.github.io/dja/imaging/v7/). Those of MACS0416 and Abell 370 come from the [CANUCS](https://niriss.github.io/data_release1.html) mosaics. F225W is measured from one star and is noisy.
 
-!!! tip "Do you need to match the PSF of different filters?"
-    The [PSF-matching kernels](psf-matching-kernels.md) computed from these ePSFs are ready to download, one ZIP for each field.
+The current files were made with version 0.11.0; the previous ones are in the [repository history](https://github.com/pietrobenotto/EPIMETHEUS/commits/main/ePSFs).
 
-## Which one should I use?
+## Orientation
 
-- **Your mosaic is one of these fields**: use the file of that field. It has the most common orientation of its exposures.
-- **Another image or mosaic**: start from the *sensor frame* file, which has the orientation of the detector, and rotate it to the position angle of your data. Check it against a few stars before using it.
-- **You need high accuracy, or your data were reduced differently**: [build an ePSF from your own images](quickstart.md). The PSF depends on the reduction, the pixel scale and the date of the observations.
+The file of a field has the most common position angle of its exposures. The *sensor frame* file has the orientation of the detector: for any other image, rotate it to the position angle of the data and compare it with a few stars.
 
-## Open a file in Python
+The PSF also depends on the reduction, the pixel scale and the epoch of the observations. When this matters, [build the ePSF from your own images](quickstart.md).
+
+## Download
 
 ```python
 from astropy.io import fits
 
 url = "https://github.com/pietrobenotto/EPIMETHEUS/raw/main/ePSFs/f200w_COSMOS.fits"
 psf = fits.getdata(url)
-print(psf.shape, psf.sum())
 ```
 
-To download all the files, clone the [repository](https://github.com/pietrobenotto/EPIMETHEUS) and look in the `ePSFs` folder.
-
-## Download
+All the files are in the [`ePSFs` folder](https://github.com/pietrobenotto/EPIMETHEUS/tree/main/ePSFs) of the repository. To bring images in different filters to the same PSF, see the [PSF-matching kernels](psf-matching-kernels.md).
 
 ### JWST/NIRCam wide
 
@@ -121,12 +111,12 @@ To download all the files, clone the [repository](https://github.com/pietrobenot
 
 ## Growth curves
 
-The upper panels show the flux of each ePSF within a radius, divided by that of F480M. In the lower panels each ePSF was first convolved with the [kernel](psf-matching-kernels.md) that matches it to F480M. F225W, F625W, F164N and F187N are not shown.
+![Growth curves of HST and JWST NIRCam ePSFs relative to F480M, before and after PSF matching](assets/images/hst-jwst-epsf-growth-curves.png#only-light)
+![Growth curves of HST and JWST NIRCam ePSFs relative to F480M, before and after PSF matching](assets/images/hst-jwst-epsf-growth-curves-dark.png#only-dark)
+*Flux within a radius, divided by that of F480M, for the ePSFs (top) and for the ePSFs convolved with the [kernels](psf-matching-kernels.md) to F480M (bottom). F225W, F625W, F164N and F187N are not shown.*
 
-![Growth curves of HST and JWST NIRCam ePSFs relative to F480M, before and after PSF matching](assets/images/hst-jwst-epsf-growth-curves.png)
-
-F070W is undersampled with pixels of 0.04″. The figure is for a source centred on a pixel; the flux of a real source also depends on its position within the pixel, by about 1% at 0.16″.
+F070W is undersampled with 0.04″ pixels. The curves are for a source centred on a pixel; the flux of a real source also depends on its position within the pixel, by about 1% at 0.16″.
 
 ## Citation
 
-If you use these ePSFs, please cite [Benotto, Vulcani & Altomonte (2026)](citation.md).
+If you use these ePSFs, please cite [Benotto, Vulcani & Altomonte 2026, A&A, 714, A511](https://doi.org/10.1051/0004-6361/202660382) ([BibTeX](citation.md)).

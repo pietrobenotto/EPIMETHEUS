@@ -2,7 +2,7 @@
 title: "PSF-matching kernels for JWST and HST: download"
 description: Free PSF-matching convolution kernels in FITS format, to homogenise JWST NIRCam and HST images to the PSF of F480M or F200W. One download for each field - COSMOS, UDS, GOODS-S, Abell 2744, MACS0416, Abell 370.
 hide:
-  - navigation
+  - toc
 dataset:
   name: PSF-matching kernels for JWST/NIRCam and HST images
   keywords: [PSF matching, PSF homogenisation, convolution kernel, JWST, NIRCam, HST, ACS, WFC3, aperture photometry, COSMOS, UDS, GOODS-S, Abell 2744, MACS0416, Abell 370]
@@ -18,35 +18,29 @@ dataset:
 
 # PSF-matching kernels for JWST and HST
 
-These convolution kernels give images in different filters the same PSF, so that colours, SEDs and spatially resolved maps compare the same region of a galaxy in every band. They match 21 JWST/NIRCam and 16 HST filters to **F480M**, the reddest NIRCam filter we release, and F090W and F115W also to **F200W**.
+Convolution kernels that bring JWST/NIRCam and HST images to a common PSF, for aperture photometry, colours and spatially resolved SED fitting. They match 21 NIRCam and 16 HST filters to **F480M**, and F090W and F115W also to **F200W**. They are computed from the [released ePSFs](released-epsfs.md).
 
-They are computed from the [EPIMETHEUS ePSFs](released-epsfs.md), measured from stars in real mosaics, and can be used without installing EPIMETHEUS.
+## Download
 
-## Download all the kernels of a field
-
-| Field | Kernels to F480M | Kernels to F200W | All the kernels |
+| Field | Kernels to F480M | Kernels to F200W | Download |
 |---|---|---|---|
-| **COSMOS** | 27 | 2 | [Download ZIP](https://github.com/pietrobenotto/EPIMETHEUS/raw/main/kernels/epimetheus_kernels_COSMOS.zip) (1.1 MB) |
-| **UDS** | 24 | 2 | [Download ZIP](https://github.com/pietrobenotto/EPIMETHEUS/raw/main/kernels/epimetheus_kernels_UDS.zip) (1.0 MB) |
-| **GOODS-S** | 28 | 2 | [Download ZIP](https://github.com/pietrobenotto/EPIMETHEUS/raw/main/kernels/epimetheus_kernels_GS.zip) (1.2 MB) |
-| **Abell 2744** | 31 | 2 | [Download ZIP](https://github.com/pietrobenotto/EPIMETHEUS/raw/main/kernels/epimetheus_kernels_A2744.zip) (1.3 MB) |
-| **MACS0416** | 28 | 2 | [Download ZIP](https://github.com/pietrobenotto/EPIMETHEUS/raw/main/kernels/epimetheus_kernels_MACS0416.zip) (1.2 MB) |
-| **Abell 370** | 28 | 2 | [Download ZIP](https://github.com/pietrobenotto/EPIMETHEUS/raw/main/kernels/epimetheus_kernels_A370.zip) (1.2 MB) |
-| **Sensor frame** | 37 | 2 | [Download ZIP](https://github.com/pietrobenotto/EPIMETHEUS/raw/main/kernels/epimetheus_kernels_angle_0.zip) (1.5 MB) |
+| COSMOS | 27 | 2 | [ZIP](https://github.com/pietrobenotto/EPIMETHEUS/raw/main/kernels/epimetheus_kernels_COSMOS.zip) (1.1 MB) |
+| UDS | 24 | 2 | [ZIP](https://github.com/pietrobenotto/EPIMETHEUS/raw/main/kernels/epimetheus_kernels_UDS.zip) (1.0 MB) |
+| GOODS-S | 28 | 2 | [ZIP](https://github.com/pietrobenotto/EPIMETHEUS/raw/main/kernels/epimetheus_kernels_GS.zip) (1.2 MB) |
+| Abell 2744 | 31 | 2 | [ZIP](https://github.com/pietrobenotto/EPIMETHEUS/raw/main/kernels/epimetheus_kernels_A2744.zip) (1.3 MB) |
+| MACS0416 | 28 | 2 | [ZIP](https://github.com/pietrobenotto/EPIMETHEUS/raw/main/kernels/epimetheus_kernels_MACS0416.zip) (1.2 MB) |
+| Abell 370 | 28 | 2 | [ZIP](https://github.com/pietrobenotto/EPIMETHEUS/raw/main/kernels/epimetheus_kernels_A370.zip) (1.2 MB) |
+| Sensor frame | 37 | 2 | [ZIP](https://github.com/pietrobenotto/EPIMETHEUS/raw/main/kernels/epimetheus_kernels_angle_0.zip) (1.5 MB) |
 
-[Single files](#single-files) are listed below. They are also in the [`kernels` folder](https://github.com/pietrobenotto/EPIMETHEUS/tree/main/kernels) of the repository.
+The [single files](#single-files) are listed at the end of the page and in the [`kernels` folder](https://github.com/pietrobenotto/EPIMETHEUS/tree/main/kernels) of the repository.
 
-## Which kernels should I use?
+The kernels of a field follow the most common position angle of its exposures in each filter, which usually differs between HST and JWST. The *sensor frame* kernels are for images in which both filters have the orientation of the detector. In any other case, [build the ePSFs of your images](quickstart.md) and [compute the kernels](guide/outputs.md#psf-matching) from them. If your data were reduced differently, check the matched PSF on a few stars.
 
-- **Your mosaic is one of these fields**: use the kernels of that field. They follow the most common orientation of the exposures in each filter, which is usually different between HST and JWST.
-- **Another field**: a kernel is correct only if both PSFs have the orientation of your data. The *sensor frame* kernels are for images in which both filters have the orientation of the detector. Otherwise, [build the ePSFs of your images](quickstart.md) and [compute the kernels](guide/outputs.md#psf-matching) from them.
-- **Your data were reduced differently**: check the result on a few stars, because the PSF depends on the reduction.
+## Usage
 
-## How to use them
+The files are named `<filter>_to_<reference>_<field>.fits`. A kernel has 101 × 101 pixels and a sum of 1. The pixel scale is **0.04″ (40 mas)**, and the image must have the same one.
 
-The files are named `<filter>_to_<reference>_<field>.fits`. Each kernel has 101 × 101 pixels and a sum of 1, so it conserves the flux. The pixel scale is **0.04″ (40 mas)**, and the image must have the same one.
-
-For example, to match an F115W image of Abell 2744 to F480M:
+To match an F115W image of Abell 2744 to F480M:
 
 ```python
 from astropy.convolution import convolve_fft
@@ -60,17 +54,15 @@ matched = convolve_fft(image, kernel, allow_huge=True)
 fits.writeto("a2744_f115w_matched_f480m.fits", matched, header)
 ```
 
-Do not convolve the reference image: it already has the final PSF. After the convolution the noise of neighbouring pixels is correlated, so measure the errors on the matched image, for example with empty apertures.
+The reference image must not be convolved. The convolution correlates the noise of neighbouring pixels, so the errors have to be measured on the matched image, for example with empty apertures.
 
-## How accurate are they?
+## Accuracy
 
-After the convolution, the flux of the ePSF within 0.16″ agrees with that of the reference within 0.2% for all the filters except F070W, and within 0.1% beyond 0.7″. This is the accuracy of the kernels: with real sources the differences between the PSF and the ePSF are added.
-
-![Growth curves of HST and JWST NIRCam PSFs relative to F480M, before and after PSF matching](assets/images/hst-jwst-epsf-growth-curves.png)
+![Growth curves of HST and JWST NIRCam PSFs relative to F480M, before and after PSF matching](assets/images/hst-jwst-epsf-growth-curves.png#only-light)
+![Growth curves of HST and JWST NIRCam PSFs relative to F480M, before and after PSF matching](assets/images/hst-jwst-epsf-growth-curves-dark.png#only-dark)
 *Flux within a radius, divided by that of F480M, before (top) and after (bottom) the convolution with the kernels.*
 
-- **F070W** is undersampled with pixels of 0.04″: the difference is about 1% at 0.16″.
-- **F225W**: its ePSF comes from a single star, so the kernel is uncertain too.
+After the convolution, the flux of the ePSF within 0.16″ agrees with that of the reference within 0.2%, and within 0.1% beyond 0.7″. The exception is F070W, undersampled with 0.04″ pixels, which differs by about 1% at 0.16″. The F225W kernels come from an ePSF measured from one star. These numbers do not include the difference between the ePSF and the PSF of a given source.
 
 The kernels are computed with [pypher](https://github.com/aboucaud/pypher) (regularisation 0.003) from ePSFs sampled four times more finely than the image, and then sampled at the pixels of the image.
 
@@ -154,4 +146,4 @@ The kernels are computed with [pypher](https://github.com/aboucaud/pypher) (regu
 
 ## Citation
 
-If you use these kernels, please cite [Benotto, Vulcani & Altomonte (2026)](citation.md).
+If you use these kernels, please cite [Benotto, Vulcani & Altomonte 2026, A&A, 714, A511](https://doi.org/10.1051/0004-6361/202660382) ([BibTeX](citation.md)).

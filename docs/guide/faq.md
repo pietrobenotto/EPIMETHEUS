@@ -5,7 +5,7 @@ description: Answers to common questions about measuring PSFs from JWST and HST 
 
 # FAQ and troubleshooting
 
-## About the PSF
+## PSF
 
 ### How many stars do I need?
 
@@ -21,11 +21,11 @@ Use the native one when your software works at the pixel scale of the image and 
 
 ### Can I use it with telescopes other than JWST and HST?
 
-Yes. The automatic search of the position angles works only for HST and JWST data in MAST, so set the angle by hand, or skip the rotation if all stars have the same orientation. The default apertures and SExtractor settings are chosen for space telescopes. For ground-based images, increase `apertures`, and set `SEEING_FWHM` in `config_overrides`.
+The automatic search of the position angles works only for HST and JWST data in MAST. For other telescopes set the angle by hand, or skip the rotation if all stars have the same orientation. The default apertures and SExtractor settings are chosen for space telescopes. For ground-based images, increase `apertures`, and set `SEEING_FWHM` in `config_overrides`.
 
 ### Can I get a PSF that varies across the field?
 
-Not automatically yet. You can build one ePSF per region, using only the stars inside it. Do this after the visual check:
+Not automatically. One ePSF per region can be built from the stars inside it, after the visual check:
 
 ```python
 x_min, x_max, y_min, y_max = 0, 4000, 0, 4000  # image pixels
@@ -51,7 +51,7 @@ No. The ePSF already includes the response of the pixel, so summing blocks of pi
 
 It is usually a neighbouring source that was not completely masked. Use `rejection_mode="mad"` (the default) with a lower `k_sigma`, such as 2.5. If it remains, one of the stars is probably a galaxy with a bright nucleus: check the stars again.
 
-## Running the code
+## Errors and execution
 
 ### Can I skip the visual check?
 
@@ -62,7 +62,7 @@ for i in cutouts.unknown_stars():
     cutouts.stars[i].is_valid = 1
 ```
 
-We recommend looking at the stars whenever possible. A few blended stars can affect the wings of the ePSF.
+Look at the stars whenever possible: a few blended ones can affect the wings of the ePSF.
 
 ### `No valid stars for refinement`
 
@@ -108,6 +108,4 @@ See [Installation](../installation.md#1-install-sextractor).
 
 Convolve each image with a kernel that takes its PSF to that of the reddest filter. The [PSF-matching kernels](../psf-matching-kernels.md) for HST and NIRCam filters are ready to download for six fields. For other images, see [PSF matching](outputs.md#psf-matching).
 
-## Something else?
-
-Open an [issue on GitHub](https://github.com/pietrobenotto/EPIMETHEUS/issues) or write to pietro.benotto@inaf.it.
+For anything else, open an [issue on GitHub](https://github.com/pietrobenotto/EPIMETHEUS/issues) or write to pietro.benotto@inaf.it.

@@ -4,7 +4,7 @@ description: Changes in each version of EPIMETHEUS, the Python package that buil
 
 # Changelog
 
-## 0.10.0
+## 0.11.0
 
 **ePSF construction**
 
@@ -24,5 +24,6 @@ description: Changes in each version of EPIMETHEUS, the Python package that buil
 - The tutorials and the example notebooks use the new parameters, and show how to check the position angle and the selected stars.
 - The spikes of WFC3/IR are at 45.3°, not 41.1°.
 
-!!! warning "Code to update"
-    The `smoothing` option was removed. If your code uses it, delete it: the new smoothing is on by default.
+**Incompatible changes**
+
+- The `smoothing` option was removed and must be deleted from existing code. The new smoothing is on by default.

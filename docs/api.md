@@ -4,7 +4,7 @@ description: API reference of the EPIMETHEUS Python package, with all classes an
 
 # API reference
 
-The main classes are available directly from the package, for example `epimetheus.EPIBuilder`. They are listed in the order in which you normally use them. For worked examples, see the [tutorials](tutorials/mosaics.md).
+The main classes are available directly from the package, for example `epimetheus.EPIBuilder`. They are listed in the order of use. Examples are in the [tutorials](tutorials/mosaics.md).
 
 ## Images
 

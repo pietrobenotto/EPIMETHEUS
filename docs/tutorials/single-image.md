@@ -3,9 +3,9 @@ title: How to build a PSF from a single JWST image
 description: Measure the effective PSF of a single calibrated JWST exposure (cal.fits) in a crowded star field, using a NIRISS image of Omega Centauri and the EPIMETHEUS Python package.
 ---
 
-# How to build a PSF from a single image
+# PSF of a single JWST exposure
 
-In a single exposure all stars have the same orientation, so there is no position angle to query and no rotation to measure. Here we use a calibrated JWST/NIRISS F140M exposure (`_cal.fits`) of the globular cluster Omega Centauri. The [complete notebook](https://github.com/pietrobenotto/EPIMETHEUS/blob/main/examples/test_epi_single_image.ipynb) is in the `examples` folder.
+In a single exposure all stars have the same orientation, so position angles and rotations are not needed. The data are a calibrated JWST/NIRISS F140M exposure (`_cal.fits`) of the globular cluster Omega Centauri. The [complete notebook](https://github.com/pietrobenotto/EPIMETHEUS/blob/main/examples/test_epi_single_image.ipynb) is in the `examples` folder.
 
 ## 1. Download and load the image
 
@@ -44,9 +44,10 @@ selector.plot_diagnostic(mag_lim=28)
 catalogue = epi.MergedCatalogue({"omega_cen": selector.save_star_catalogue()})
 ```
 
-![Star sequence of Omega Centauri in the flux ratio versus magnitude diagram](../assets/images/star-selection-omega-centauri.png){ width="430" }
+![Star sequence of Omega Centauri in the flux ratio versus magnitude diagram](../assets/images/star-selection-omega-centauri.png#only-light){ width="430" }
+![Star sequence of Omega Centauri in the flux ratio versus magnitude diagram](../assets/images/star-selection-omega-centauri-dark.png#only-dark){ width="430" }
 
-With so many stars available, we can keep a narrow magnitude range.
+The field has enough stars to keep a narrow magnitude range.
 
 ## 3. Prepare the cutouts
 
@@ -76,9 +77,10 @@ builder.refine_shifts(n_iterations=12, convergence_threshold=2e-3)
 epsfs = builder.build_multi_angle_epsf(output_shape=(41, 41))
 ```
 
-![JWST NIRISS F140M ePSF measured in Omega Centauri](../assets/images/jwst-niriss-f140m-epsf.png){ width="380" }
+![JWST NIRISS F140M ePSF measured in Omega Centauri](../assets/images/jwst-niriss-f140m-epsf.png#only-light){ width="380" }
+![JWST NIRISS F140M ePSF measured in Omega Centauri](../assets/images/jwst-niriss-f140m-epsf-dark.png#only-dark){ width="380" }
 
-The figure was made with only 39 stars. With this many stars in the field, you can approve more: the notebook uses 128.
+The figure was made with only 39 stars. The notebook uses 128.
 
 ## 5. Measure all the stars
 

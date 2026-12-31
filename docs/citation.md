@@ -1,10 +1,10 @@
 ---
-description: How to cite EPIMETHEUS and its HST and JWST ePSFs. Benotto, Vulcani and Altomonte 2026, Astronomy and Astrophysics, 714, A511, with BibTeX entry.
+description: How to cite EPIMETHEUS, its HST and JWST ePSFs and its PSF-matching kernels. Benotto, Vulcani and Altomonte 2026, Astronomy and Astrophysics, 714, A511, with BibTeX entry.
 ---
 
-# How to cite EPIMETHEUS
+# Citing EPIMETHEUS
 
-If you use the package or the released ePSFs in your research, please cite:
+If you use the package, the released ePSFs or the PSF-matching kernels, please cite:
 
 > Benotto, P., Vulcani, B., & Altomonte, V. 2026, *EPIMETHEUS: Effective point spread function inferred from mosaics*, A&A, 714, A511
 
@@ -27,8 +27,4 @@ If you use the package or the released ePSFs in your research, please cite:
 }
 ```
 
-## Example sentence
-
-> The PSF was measured with EPIMETHEUS (Benotto et al. 2026), using *N* stars in the F200W mosaic.
-
-EPIMETHEUS relies on SExtractor, photutils, drizzle and Astropy. Please consider citing them too.
+EPIMETHEUS is based on SExtractor, photutils, drizzle and Astropy, which have their own references.

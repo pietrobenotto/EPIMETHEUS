@@ -21,7 +21,7 @@ Everything is saved in the folder `./epi/`:
 
 If several images with different pixel scales are combined, the ePSF has the coarsest of their scales.
 
-## Is my ePSF good?
+## Quality checks
 
 ```python
 import numpy as np
@@ -33,10 +33,11 @@ print("sharpness:     ", np.nanmedian(stats["C"]))
 
 This fits all the stars with the final ePSF. It returns an Astropy table with two statistics:
 
-- **Quality of fit, `q`**: the sum of the absolute residuals in a 5×5 pixel box, divided by the flux of the star. Lower is better. Values above about 0.2 usually indicate artefacts, blended or resolved sources, or very faint stars. It naturally increases for faint stars.
-- **Sharpness, `C`**: the residual in the central pixel divided by the flux. It should scatter around 0. If it is positive for most stars, the ePSF is too broad; if it is negative, the ePSF is too narrow. If it changes only for the brightest stars, they are close to saturation: exclude them with a fainter `mag_bright_limit`.
+- Quality of fit, `q`: the sum of the absolute residuals in a 5×5 pixel box, divided by the flux of the star. Lower is better. Values above about 0.2 usually indicate artefacts, blended or resolved sources, or very faint stars. It naturally increases for faint stars.
+- Sharpness, `C`: the residual in the central pixel divided by the flux. It should scatter around 0. If it is positive for most stars, the ePSF is too broad; if it is negative, the ePSF is too narrow. If it changes only for the brightest stars, they are close to saturation: exclude them with a fainter `mag_bright_limit`.
 
-![Quality of fit and sharpness of stars fitted with a JWST ePSF, as a function of magnitude](../assets/images/epsf-fit-quality-sharpness.png)
+![Quality of fit and sharpness of stars fitted with a JWST ePSF, as a function of magnitude](../assets/images/epsf-fit-quality-sharpness.png#only-light)
+![Quality of fit and sharpness of stars fitted with a JWST ePSF, as a function of magnitude](../assets/images/epsf-fit-quality-sharpness-dark.png#only-dark)
 
 Also check that:
 
@@ -66,7 +67,7 @@ epsf = fits.getdata("epi/output_psf/F200W_angle_0_x3sampled.fits")
 psf_model = ImagePSF(epsf * oversampling**2, oversampling=oversampling)
 ```
 
-You can now give `psf_model` to `PSFPhotometry` or `IterativePSFPhotometry`. Use the ePSF with the orientation of your image. `angle_0` is right for a single exposure; for a mosaic, use the ePSF built at its position angle.
+`psf_model` can be given to `PSFPhotometry` or `IterativePSFPhotometry`. The ePSF must have the orientation of the image: `angle_0` is right for a single exposure; for a mosaic, use the ePSF built at its position angle.
 
 ### PSF matching
 

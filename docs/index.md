@@ -1,48 +1,38 @@
 ---
 title: EPIMETHEUS - build PSFs from JWST and HST mosaics in Python
-description: EPIMETHEUS is an open-source Python package that builds effective PSFs (ePSFs) from JWST, HST and other astronomical images and mosaics, accounting for exposures taken at different position angles. Ready-to-use HST and NIRCam ePSFs and PSF-matching kernels are included.
+description: EPIMETHEUS is an open-source Python package that builds effective PSFs (ePSFs) from the stars in JWST, HST and other astronomical images and mosaics, accounting for exposures at different position angles. HST and NIRCam ePSFs and PSF-matching kernels are available for download.
 ---
 
-# EPIMETHEUS
+# EPIMETHEUS: effective PSFs from JWST and HST mosaics
 
-**EPIMETHEUS is a Python package that measures the effective point spread function (ePSF) of astronomical images directly from their stars.** It covers the whole job, from finding stars to writing the final PSF to a FITS file. It is designed for mosaics, where exposures taken at different position angles are combined and the PSF is hard to measure, and it works equally well on single images.
-
-It was developed for JWST and HST, and can be used with other telescopes.
-
-![Effective PSFs of HST and JWST NIRCam filters measured with EPIMETHEUS](assets/images/hst-jwst-epsf-gallery.png)
-*Some of the HST and JWST/NIRCam ePSFs released with the package, in the orientation they have on the detector.*
+EPIMETHEUS is a Python package that builds the effective point spread function (ePSF) of an astronomical image from the stars it contains. It is written for mosaics, where exposures with different position angles overlap and the diffraction spikes of the stars do not all point in the same direction. It also works on single exposures, and with telescopes other than JWST and HST.
 
 ```bash
 pip install epimetheus-psf
 ```
 
-[Get started](quickstart.md){ .md-button .md-button--primary }
-[Download HST and JWST ePSFs](released-epsfs.md){ .md-button }
-[Download PSF-matching kernels](psf-matching-kernels.md){ .md-button }
+![Effective PSFs of HST and JWST NIRCam filters measured with EPIMETHEUS](assets/images/hst-jwst-epsf-gallery.png)
+*Some of the released HST and JWST/NIRCam ePSFs, in the detector frame. Pixels of 0.04″, asinh scale.*
 
-## What do you need?
+## PSFs and kernels to download
 
-| I want to… | Go to |
-|---|---|
-| use a ready-made PSF for a JWST/NIRCam or HST filter | [HST and JWST ePSFs](released-epsfs.md) |
-| match the PSF of JWST and HST images | [PSF-matching kernels](psf-matching-kernels.md) |
-| build a PSF from a JWST or HST mosaic | [Mosaic tutorial](tutorials/mosaics.md) |
-| build a PSF from one image, without rotations | [Single-image tutorial](tutorials/single-image.md) |
-| understand the method | [How it works](guide/how-it-works.md) |
-| decide between EPIMETHEUS and another PSF tool | [Comparison](guide/comparison.md) |
+- [ePSFs](released-epsfs.md) of 22 JWST/NIRCam and 16 HST filters, in COSMOS, UDS, GOODS-S, Abell 2744, MACS0416 and Abell 370.
+- [PSF-matching kernels](psf-matching-kernels.md) from the same filters to F480M, and from F090W and F115W to F200W.
 
-## Why EPIMETHEUS?
+They are FITS files and do not require the package.
 
-- **It handles position angles.** The package finds the most common orientation of the exposures in a mosaic, measures the rotation of each star from its diffraction spikes, and discards or re-aligns the stars that do not match.
-- **It combines several images.** When one field has too few bright, unsaturated stars, you can use the stars of many fields together and still get one ePSF per field, each with the right orientation.
-- **It interpolates once.** Shift, rotation and resampling are applied in a single step from the original cutout to the final stack, which limits the blurring caused by repeated transformations.
-- **You control the star sample.** Stars are selected on a flux ratio–magnitude diagram, filtered by rotation, and then checked by eye in an interactive viewer.
-- **It tells you how good the result is.** Every star is fitted with the final ePSF to give the quality-of-fit and sharpness statistics.
+## The package
 
-## Reference
+The position angles of the exposures are retrieved from the grizli database of HST and JWST observations, and the rotation of each star is measured from its diffraction spikes. Stars with a different orientation are discarded or re-aligned. If a field has few bright, unsaturated stars, those of several fields can be combined, still with one ePSF per field at its own position angle.
 
-EPIMETHEUS is described in [Benotto, Vulcani & Altomonte (2026), A&A, 714, A511](https://doi.org/10.1051/0004-6361/202660382) ([arXiv:2609.26879](https://arxiv.org/abs/2609.26879)). If the package or the released ePSFs are useful for your work, please [cite the paper](citation.md).
+Shift, rotation and resampling are applied in one interpolation, from the original cutout to the final stack. Stars are selected in the flux ratio–magnitude diagram and checked by eye in a viewer. All of them are then fitted with the ePSF, to measure the quality of the fit and the sharpness.
 
-EPIMETHEUS is free software, released under the [GPL v3.0 licence](https://github.com/pietrobenotto/EPIMETHEUS/blob/main/LICENSE).
+Start from the [quick start](quickstart.md), or from the tutorials on [JWST mosaics](tutorials/mosaics.md) and on a [single exposure](tutorials/single-image.md). The [method](guide/how-it-works.md) page summarises the algorithm.
 
-Questions and bug reports are welcome on [GitHub](https://github.com/pietrobenotto/EPIMETHEUS/issues) or by email at pietro.benotto@inaf.it.
+## Citation
+
+If you use the package, the ePSFs or the kernels, please cite [Benotto, Vulcani & Altomonte 2026, A&A, 714, A511](https://doi.org/10.1051/0004-6361/202660382) ([arXiv:2609.26879](https://arxiv.org/abs/2609.26879), [BibTeX](citation.md)).
+
+## Contact
+
+Bugs and questions: [GitHub issues](https://github.com/pietrobenotto/EPIMETHEUS/issues) or pietro.benotto@inaf.it. The code is distributed under the [GPL v3.0](https://github.com/pietrobenotto/EPIMETHEUS/blob/main/LICENSE).

@@ -4,9 +4,7 @@ description: Build an effective PSF from a FITS image in Python with EPIMETHEUS.
 
 # Quick start
 
-This page builds an ePSF from one image in which all stars have the same orientation. For mosaics made of exposures with different position angles, read this page first and then the [mosaic tutorial](tutorials/mosaics.md).
-
-You need a science image in FITS format and, preferably, its error map.
+This example builds an ePSF from one image in which all stars have the same orientation. Mosaics of exposures with different position angles need a few more steps, described in the [mosaic tutorial](tutorials/mosaics.md). The input is a FITS image and, preferably, its error map.
 
 ## 1. Load the image
 
@@ -37,11 +35,11 @@ selector.run_sextractor()
 selector.plot_diagnostic(mag_lim=28)
 ```
 
-The plot shows the ratio of the fluxes in the two apertures against magnitude. Stars all have the same ratio, so they form a horizontal line. Read its value and select the stars around it:
+The plot shows the ratio of the fluxes in the two apertures against magnitude. Stars have a constant ratio and form a horizontal sequence. Select the sources around it:
 
 ```python
 selector.select_stars(
-    expected_ratio=0.80,      # where the line is in your plot
+    expected_ratio=0.80,      # height of the sequence in the plot
     ratio_tolerance=0.03,
     mag_limit=25.0,           # faint limit
     mag_bright_limit=20.0,    # bright limit, to avoid saturated stars
@@ -51,7 +49,8 @@ selector.plot_diagnostic(mag_lim=28)
 catalogue = epi.MergedCatalogue({"my_field": selector.save_star_catalogue()})
 ```
 
-![Selecting stars from the aperture flux ratio versus magnitude diagram](assets/images/star-selection-flux-ratio-magnitude.png){ width="430" }
+![Selecting stars from the aperture flux ratio versus magnitude diagram](assets/images/star-selection-flux-ratio-magnitude.png#only-light){ width="430" }
+![Selecting stars from the aperture flux ratio versus magnitude diagram](assets/images/star-selection-flux-ratio-magnitude-dark.png#only-dark){ width="430" }
 
 ## 3. Cut out and align the stars
 
@@ -79,10 +78,9 @@ reviewer = epi.StarReviewer(cutouts)
 reviewer.run()
 ```
 
-Mark each star as **Good** or **Bad**. They are shown from the brightest to the faintest; when you have enough, press **Finish** and the remaining ones are left out. A few tens of good stars are generally enough.
+Mark each star as Good or Bad. They are shown from the brightest to the faintest; **Finish** leaves out the remaining ones. A few tens of good stars are generally enough.
 
-!!! warning "Only stars marked as Good are used"
-    If no star has been approved, the next step stops with `No valid stars for refinement`. In a notebook, finish the review before running the next cell. To skip the review, see the [FAQ](guide/faq.md#can-i-skip-the-visual-check).
+Only the stars marked as Good are used, so in a notebook finish the review before running the next cell. The review can also be [skipped](guide/faq.md#can-i-skip-the-visual-check).
 
 ## 5. Build the ePSF
 
@@ -100,8 +98,4 @@ epsf = epsfs["angle_0"]
 - `F200W_angle_0.fits`, with the pixel scale of your image;
 - `F200W_angle_0_x3sampled.fits`, with pixels 3 times smaller.
 
-## Next steps
-
-- [Check the quality of the ePSF](guide/outputs.md#is-my-epsf-good)
-- [Use the ePSF for PSF photometry or PSF matching](guide/outputs.md#using-the-epsf)
-- [Tune the parameters for your instrument](guide/parameters.md)
+See [Outputs and quality checks](guide/outputs.md) to verify the ePSF and use it for photometry or PSF matching, and [Parameters](guide/parameters.md) for the settings of each filter.

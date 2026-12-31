@@ -2,25 +2,25 @@
 description: Recommended EPIMETHEUS settings for JWST NIRCam and HST filters, including the number, angle and radius of the diffraction spikes, star selection, cutout size and oversampling.
 ---
 
-# Choosing parameters
+# Parameters
 
-The defaults are a good starting point. These are the parameters most worth checking.
+The defaults suit most HST and JWST images. The parameters below are those that may need to be changed.
 
 ## Star selection
 
-| Parameter | How to choose it |
+| Parameter | Description |
 |---|---|
 | `apertures` | Diameters in arcsec. `[0.16, 0.32]` works well for HST and JWST. Use larger ones for a broader PSF. |
 | `expected_ratio` | The height of the horizontal sequence of stars in the diagnostic plot. |
 | `ratio_tolerance` | Just wide enough to contain the sequence, typically 0.03–0.05. |
-| `mag_bright_limit` | Fainter than the magnitude where saturation starts and the sequence bends. Stars close to saturation, where the detector is no longer linear, must be excluded too: they change the core of the ePSF. To find the limit, plot the sharpness `C` of the stars [against magnitude](outputs.md#is-my-epsf-good) and keep the range where it is constant. |
+| `mag_bright_limit` | Fainter than the magnitude where saturation starts and the sequence bends. Stars close to saturation, where the detector is no longer linear, must be excluded too: they change the core of the ePSF. To find the limit, plot the sharpness `C` of the stars [against magnitude](outputs.md#quality-checks) and keep the range where it is constant. |
 | `mag_limit` | Brighter than the magnitude where stars and galaxies start to mix. |
 
 SExtractor settings can be changed with `config_overrides`, for example `config_overrides={"DETECT_THRESH": 5}`. Then use `run_sextractor(force_rerun=True)`.
 
 ## Spike settings for JWST and HST
 
-These values for `compute_rotation` are a good starting point for NIRCam and HST. Always [test them on a bright star](../tutorials/mosaics.md#5-test-the-rotation-on-one-star) first.
+Values of `compute_rotation` for NIRCam and HST, to be [tested on a bright star](../tutorials/mosaics.md#5-test-the-rotation-on-one-star).
 
 **JWST/NIRCam** – `order_fft=6`, `angle_tolerance=2`
 
@@ -42,13 +42,13 @@ These values for `compute_rotation` are a good starting point for NIRCam and HST
 | WFC3/IR: F105W, F110W, F125W | 45.3 | 0.6–2.0 |
 | WFC3/IR: F140W, F160W | 45.3 | 1.0–2.5 |
 
-For **another telescope**, `order_fft` is the number of evenly spaced spikes and `angle_of_one_spike` is the angle of one of them on the detector.
+For another telescope, `order_fft` is the number of evenly spaced spikes and `angle_of_one_spike` is the angle of one of them on the detector.
 
 A smaller `angle_tolerance` gives sharper spikes but leaves fewer stars. Values below 1° are not recommended, because they are comparable to the measurement error. If most stars are rejected, [check the position angle](../tutorials/mosaics.md#6-process-all-the-stars) before raising the tolerance.
 
 ## Cutouts and sampling
 
-| Parameter | How to choose it |
+| Parameter | Description |
 |---|---|
 | `cutout_shape` | In image pixels. It must include empty sky, and be at least √2 times `output_shape` if stars are rotated. |
 | `output_shape` | In image pixels. Both shapes should be odd, so that the star is centred on a pixel. |
@@ -56,9 +56,7 @@ A smaller `angle_tolerance` gives sharper spikes but leaves fewer stars. Values 
 
 ## Building the ePSF
 
-The default values work well for most HST and JWST filters.
-
-| Parameter | How to choose it |
+| Parameter | Description |
 |---|---|
 | `norm_radius` | Radius in arcsec for the first flux normalisation. Use about 1″ in sparse fields and less (0.1″) in crowded ones. |
 | `kernel` | Shape of the drizzle drop. The default is `"square"`; `"gaussian"` can leave gaps when there are few stars. |

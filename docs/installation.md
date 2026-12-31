@@ -42,7 +42,7 @@ cd EPIMETHEUS
 pip install .
 ```
 
-## 3. Check that it works
+## 3. Test
 
 ```python
 import epimetheus as epi
@@ -56,6 +56,4 @@ SExtractor found: /usr/bin/source-extractor (Source Extractor version 2.25.0 (20
 
 If SExtractor is installed somewhere unusual, give its path to the star selector with `epi.StarSelector(..., sexpath="/path/to/sex")`.
 
-## Notebook or script?
-
-Both work. The [star viewer](tutorials/mosaics.md#7-check-the-stars-by-eye) uses buttons inside Jupyter, and opens a Matplotlib window when you run a script.
+The package works in notebooks and scripts. The [star viewer](tutorials/mosaics.md#7-check-the-stars-by-eye) uses buttons in Jupyter and a Matplotlib window in scripts.

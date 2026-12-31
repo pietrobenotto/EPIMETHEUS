@@ -4,58 +4,57 @@ site_author: Pietro Benotto
 site_url: https://pietrobenotto.github.io/EPIMETHEUS/
 repo_url: https://github.com/pietrobenotto/EPIMETHEUS
 repo_name: pietrobenotto/EPIMETHEUS
-edit_uri: edit/main/docs/
+copyright: <a href="https://pietrobenotto.github.io/">Pietro Benotto</a>, INAF – Osservatorio Astronomico di Padova
 
 theme:
   name: material
   custom_dir: docs/overrides
-  icon:
-    logo: material/star-four-points
+  logo: assets/images/logo.png
+  favicon: assets/images/logo.png
+  font: false
   palette:
     - media: "(prefers-color-scheme: light)"
       scheme: default
-      primary: deep purple
-      accent: deep orange
+      primary: custom
+      accent: custom
       toggle:
         icon: material/weather-night
-        name: Switch to dark mode
+        name: Dark
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
-      primary: deep purple
-      accent: deep orange
+      primary: custom
+      accent: custom
       toggle:
         icon: material/weather-sunny
-        name: Switch to light mode
+        name: Light
   features:
-    - navigation.tabs
     - navigation.sections
-    - navigation.top
     - navigation.footer
     - content.code.copy
-    - content.action.edit
     - search.highlight
-    - search.suggest
+
+extra_css:
+  - assets/stylesheets/extra.css
 
 nav:
-  - Home: index.md
-  - Getting started:
-      - Installation: installation.md
-      - Quick start: quickstart.md
+  - Overview: index.md
+  - Installation: installation.md
+  - Quick start: quickstart.md
+  - Downloads:
+      - HST and JWST ePSFs: released-epsfs.md
+      - PSF-matching kernels: psf-matching-kernels.md
   - Tutorials:
-      - PSF from JWST mosaics: tutorials/mosaics.md
-      - PSF from a single image: tutorials/single-image.md
-  - User guide:
-      - How it works: guide/how-it-works.md
-      - Choosing parameters: guide/parameters.md
+      - JWST mosaics: tutorials/mosaics.md
+      - Single image: tutorials/single-image.md
+  - Guide:
+      - Method: guide/how-it-works.md
+      - Parameters: guide/parameters.md
       - Outputs and quality checks: guide/outputs.md
-      - Comparison with other tools: guide/comparison.md
-      - FAQ and troubleshooting: guide/faq.md
-  - HST and JWST ePSFs: released-epsfs.md
-  - PSF-matching kernels: psf-matching-kernels.md
-  - API reference: api.md
+      - Other PSF tools: guide/comparison.md
+      - FAQ: guide/faq.md
+  - API: api.md
   - Changelog: changelog.md
-  - Cite: citation.md
-  - About the author: https://pietrobenotto.github.io/
+  - Citation: citation.md
 
 plugins:
   - search
@@ -78,6 +77,7 @@ plugins:
 exclude_docs: |
   overrides/
   requirements.txt
+  figures.py
 
 validation:
   links:

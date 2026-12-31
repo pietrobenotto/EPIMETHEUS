@@ -9,8 +9,8 @@
 - [Single-image tutorial](https://pietrobenotto.github.io/EPIMETHEUS/tutorials/single-image/): one JWST exposure of a crowded field
 - [Released ePSFs](https://pietrobenotto.github.io/EPIMETHEUS/released-epsfs/): FITS ePSFs for HST and JWST/NIRCam filters
 - [PSF-matching kernels](https://pietrobenotto.github.io/EPIMETHEUS/psf-matching-kernels/): FITS convolution kernels that match HST and JWST/NIRCam images to F480M or F200W, one ZIP for each field (COSMOS, UDS, GOODS-S, Abell 2744, MACS0416, Abell 370)
-- [Choosing parameters](https://pietrobenotto.github.io/EPIMETHEUS/guide/parameters/): settings for each filter
-- [Comparison with other tools](https://pietrobenotto.github.io/EPIMETHEUS/guide/comparison/): photutils, PSFEx, STPSF
+- [Parameters](https://pietrobenotto.github.io/EPIMETHEUS/guide/parameters/): settings for each filter
+- [Comparison with other PSF tools](https://pietrobenotto.github.io/EPIMETHEUS/guide/comparison/): photutils, PSFEx, STPSF
 - [FAQ](https://pietrobenotto.github.io/EPIMETHEUS/guide/faq/): common questions and errors
 - [API reference](https://pietrobenotto.github.io/EPIMETHEUS/api/)
 - [Changelog](https://pietrobenotto.github.io/EPIMETHEUS/changelog/): changes in each version
